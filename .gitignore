@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/TestResults/
+packages/
+.vs/
+.cursor/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.binlog
+*.pdb
+github-repo/
+github-releases/
+publish/framework-dependent/
+publish/self-contained/
