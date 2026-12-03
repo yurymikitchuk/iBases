@@ -1,0 +1,1124 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Tokens must be in-scope when this dictionary is parsed -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="DesignTokens.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+
+  <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Padding" Value="{StaticResource ButtonPadding}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{StaticResource CornerButton}"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentDisabledBrush}"/>
+              <Setter Property="Foreground" Value="{StaticResource PlaceholderBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Flat secondary button (left-aligned for MainWindow icon+label column) -->
+  <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Padding" Value="{StaticResource ButtonPadding}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{StaticResource CornerButton}"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+            </Trigger>
+            <!-- Whole chrome (border + icon + label) mutes together; last so hover/press do not stick. -->
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Cursor" Value="Arrow"/>
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceBrush}"/>
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+              <Setter TargetName="Bd" Property="Opacity" Value="{StaticResource DisabledContentOpacity}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Context menu styled like the main form -->
+  <Style x:Key="AppContextMenuStyle" TargetType="ContextMenu">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="{StaticResource MenuPadding}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <!-- Outer padding so DropShadowEffect is not clipped by the popup -->
+          <Border Background="Transparent" Padding="{StaticResource MenuPopupShadowPadding}">
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}"
+                    SnapsToDevicePixels="True"
+                    Effect="{StaticResource MenuDropShadow}">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="AppMenuItemStyle" TargetType="MenuItem">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Padding" Value="{StaticResource MenuItemPadding}"/>
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True"
+                  MinWidth="{StaticResource MenuItemMinWidth}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource MenuIconColumnGridWidth}"/>
+                <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+                <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+              </Grid.ColumnDefinitions>
+              <ContentPresenter Grid.Column="0"
+                                ContentSource="Icon"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                RecognizesAccessKey="True"/>
+              <TextBlock Grid.Column="1"
+                         Text="{TemplateBinding Header}"
+                         Foreground="{TemplateBinding Foreground}"
+                         FontWeight="{TemplateBinding FontWeight}"
+                         VerticalAlignment="Center"
+                         Margin="{StaticResource MenuItemHeaderMargin}"/>
+              <TextBlock x:Name="Gesture"
+                         Grid.Column="2"
+                         Text="{TemplateBinding InputGestureText}"
+                         Foreground="{StaticResource MutedBrush}"
+                         VerticalAlignment="Center"
+                         Margin="{StaticResource MenuItemGestureMargin}"/>
+              <TextBlock x:Name="SubArrow"
+                         Grid.Column="3"
+                         Text="&#xE76C;"
+                         FontFamily="{StaticResource IconFont}"
+                         FontSize="{StaticResource FontSizeGlyph}"
+                         Foreground="{StaticResource MutedBrush}"
+                         VerticalAlignment="Center"
+                         Margin="{StaticResource MenuItemSubArrowMargin}"
+                         Visibility="Collapsed"/>
+              <Popup x:Name="PART_Popup"
+                     AllowsTransparency="True"
+                     Focusable="False"
+                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                     Placement="Right"
+                     HorizontalOffset="{StaticResource MenuSubmenuHorizontalOffset}"
+                     VerticalOffset="{StaticResource MenuSubmenuVerticalOffset}"
+                     PopupAnimation="Fade">
+                <Border Background="Transparent" Padding="{StaticResource MenuPopupShadowPadding}">
+                  <Border Background="{StaticResource SurfaceBrush}"
+                          BorderBrush="{StaticResource BorderBrush}"
+                          BorderThickness="1"
+                          Padding="{StaticResource MenuPadding}"
+                          SnapsToDevicePixels="True"
+                          Effect="{StaticResource MenuDropShadow}">
+                    <StackPanel IsItemsHost="True"
+                                KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                  </Border>
+                </Border>
+              </Popup>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+              <Setter TargetName="Gesture" Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+              <Setter TargetName="SubArrow" Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="">
+              <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="InputGestureText" Value="{x:Null}">
+              <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <Trigger Property="HasItems" Value="True">
+              <Setter TargetName="SubArrow" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="AppMenuSeparatorStyle" TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="{StaticResource DividerBrush}"/>
+    <Setter Property="Margin" Value="{StaticResource MenuSeparatorMargin}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="{StaticResource SeparatorThickness}"
+                  Background="{TemplateBinding Background}"
+                  Margin="{TemplateBinding Margin}"
+                  SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Find field chrome: fixed height so TextBox and Combo match (override Height=Auto for multiline). -->
+  <Style x:Key="FindFieldStyle" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{StaticResource CornerZero}"/>
+    <Setter Property="Height" Value="{StaticResource FindFieldMinHeight}"/>
+    <Setter Property="MinHeight" Value="{StaticResource FindFieldMinHeight}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Style.Triggers>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True">
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="FindBoxStyle" TargetType="TextBox">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Padding" Value="{StaticResource FindBoxPadding}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <!-- In-field placeholder: Tag text + TextBoxContentNudge (locked). No overlay TextBlock outside. -->
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}"
+                  ClipToBounds="True"
+                  SnapsToDevicePixels="True">
+            <Grid ClipToBounds="True">
+              <TextBlock x:Name="Placeholder"
+                         Text="{TemplateBinding Tag}"
+                         FontFamily="{TemplateBinding FontFamily}"
+                         FontSize="{TemplateBinding FontSize}"
+                         Foreground="{StaticResource PlaceholderBrush}"
+                         Margin="{StaticResource TextBoxContentNudge}"
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                         IsHitTestVisible="False"
+                         Visibility="Collapsed"/>
+              <ScrollViewer x:Name="PART_ContentHost"
+                            Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden"
+                            VerticalScrollBarVisibility="Hidden"
+                            ClipToBounds="True"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="FindCloseButtonStyle" TargetType="Button">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+    <Setter Property="Width" Value="{StaticResource FindCloseWidth}"/>
+    <Setter Property="Height" Value="{StaticResource FindCloseHeight}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{StaticResource CornerFindClose}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+              <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- «…» inside FindFieldStyle: muted glyph + left divider (like combo chevron). -->
+  <Style x:Key="BrowseFieldButtonStyle" TargetType="Button">
+    <!-- Opaque field fill so long path text cannot show through the affordance. -->
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="{StaticResource FieldAffordanceBorder}"/>
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Width" Value="{StaticResource FieldAffordanceWidth}"/>
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+    <Setter Property="Margin" Value="{StaticResource BrowseFieldButtonMargin}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="ToolTip" Value="Обзор…"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              RecognizesAccessKey="True"
+                              Opacity="{StaticResource IconMutedOpacity}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+              <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+              <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+              <Setter Property="Cursor" Value="Arrow"/>
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}"/>
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Shared chrome for content panels -->
+  <Style x:Key="PanelChromeStyle" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{StaticResource CornerZero}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+  </Style>
+
+  <!-- Dialog form section: white panel on BgBrush to separate field groups. -->
+  <Style x:Key="FormSectionStyle" TargetType="Border" BasedOn="{StaticResource PanelChromeStyle}">
+    <Setter Property="Padding" Value="{StaticResource FormSectionPadding}"/>
+    <Setter Property="Margin" Value="{StaticResource FormSectionMargin}"/>
+  </Style>
+
+  <!-- Last section on a wizard page: no bottom gap before footer. -->
+  <Style x:Key="FormSectionLastStyle" TargetType="Border" BasedOn="{StaticResource FormSectionStyle}">
+    <Setter Property="Margin" Value="{StaticResource ZeroThickness}"/>
+  </Style>
+
+  <!-- Relative size bar in Maintenance (fill vs empty star columns). -->
+  <Style x:Key="CacheSizeBarTrackStyle" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource ScrollTrackBrush}"/>
+    <Setter Property="CornerRadius" Value="{StaticResource CornerCacheSizeBar}"/>
+    <Setter Property="Height" Value="{StaticResource CacheSizeBarHeight}"/>
+    <Setter Property="ClipToBounds" Value="True"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+
+  <Style x:Key="CacheSizeBarFillStyle" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- Shared muted glyph base (side column, menu, row chrome). -->
+  <Style x:Key="MutedIconStyle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+    <Setter Property="Opacity" Value="{StaticResource IconMutedOpacity}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="TextAlignment" Value="Center"/>
+  </Style>
+
+  <!-- Quiet button glyph: fixed width so icons line up in the side column -->
+  <Style x:Key="ButtonIconStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedIconStyle}">
+    <Setter Property="Width" Value="{StaticResource ButtonIconWidth}"/>
+    <Setter Property="Margin" Value="{StaticResource ButtonIconMargin}"/>
+  </Style>
+
+  <!-- MenuItem.Icon glyph — same look as ButtonIconStyle, centered in the icon column. -->
+  <Style x:Key="MenuIconStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedIconStyle}">
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+
+  <!-- Tree expand chevron in the list row. -->
+  <Style x:Key="RowExpandGlyphStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedIconStyle}">
+    <Setter Property="FontSize" Value="{StaticResource FontSizeGlyph}"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+
+  <!-- List row glyph (MDL2), slightly larger than side-button icons. -->
+  <Style x:Key="RowIconStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedIconStyle}">
+    <Setter Property="FontSize" Value="{StaticResource FontSizeIcon}"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+
+  <!-- Favorite star in the list: warm accent glyph only (no badge/circle). -->
+  <Style x:Key="RowFavoriteIconStyle" TargetType="TextBlock" BasedOn="{StaticResource RowIconStyle}">
+    <Setter Property="Foreground" Value="{StaticResource AccentHoverBrush}"/>
+    <Setter Property="Opacity" Value="1"/>
+    <Setter Property="Margin" Value="{StaticResource RowFavoriteMargin}"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+
+  <!-- List row PNG icons (Folder / Database), 16×16. -->
+  <Style x:Key="RowAssetIconStyle" TargetType="Image">
+    <Setter Property="Width" Value="{StaticResource RowFolderIconSize}"/>
+    <Setter Property="Height" Value="{StaticResource RowFolderIconSize}"/>
+    <Setter Property="Stretch" Value="Uniform"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <Style x:Key="LinkTextStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
+    <Setter Property="TextDecorations" Value="Underline"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+  </Style>
+
+  <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Status bar: Connect stays muted (Caption); meta (mode · version) reads as primary. -->
+  <Style x:Key="StatusMetaTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+  </Style>
+
+  <!-- Inside radio Content only. Do not use under FormSectionTitle — that is SectionHintStyle. -->
+  <Style x:Key="RadioHintStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="TextTrimming" Value="None"/>
+    <Setter Property="Margin" Value="{StaticResource RadioHintMargin}"/>
+  </Style>
+
+  <!-- Intro under FormSectionTitle before fields. Owns bottom gap — do not also put FormFieldGap on the next row for that. -->
+  <Style x:Key="SectionHintStyle" TargetType="TextBlock" BasedOn="{StaticResource RadioHintStyle}">
+    <Setter Property="Margin" Value="{StaticResource SectionHintMargin}"/>
+  </Style>
+
+  <Style x:Key="DangerHintStyle" TargetType="TextBlock" BasedOn="{StaticResource RadioHintStyle}">
+    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+  </Style>
+
+  <!-- Primary dialog / prompt copy (confirm delete, group rename, …). Not muted. -->
+  <Style x:Key="BodyTextStyle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="LineHeight" Value="{StaticResource LineHeightBody}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- List row title/comment — after Body/Caption (StaticResource order). -->
+  <Style x:Key="RowTitleTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextStyle}">
+    <Setter Property="TextWrapping" Value="NoWrap"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsGroup}" Value="True">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="RowCommentTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+    <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}"/>
+    <Setter Property="LineHeight" Value="{StaticResource FontSizeSmall}"/>
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Margin" Value="{StaticResource RowCommentMargin}"/>
+  </Style>
+
+  <!-- Single-line prompt directly above an input: same type as BodyText, no LineHeight gap. -->
+  <Style x:Key="FieldPromptStyle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="LineHeight" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Margin" Value="{StaticResource FormLabelMargin}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Form checkbox: body type like radios; yellow mark, no system blue chrome. -->
+  <Style x:Key="AppCheckBoxStyle" TargetType="CheckBox">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="{StaticResource RadioOptionMargin}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" SnapsToDevicePixels="True">
+            <Border x:Name="Mark"
+                    Width="{StaticResource CheckBoxMarkSize}"
+                    Height="{StaticResource CheckBoxMarkSize}"
+                    Margin="{StaticResource CheckBoxMarkMargin}"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource CornerCheckBox}"
+                    VerticalAlignment="Center"
+                    SnapsToDevicePixels="True">
+              <Path x:Name="Check"
+                    Data="M3,7.5 L5.5,10.5 L11,3.5"
+                    Stroke="{StaticResource TextBrush}"
+                    StrokeThickness="1.6"
+                    StrokeStartLineCap="Round"
+                    StrokeEndLineCap="Round"
+                    StrokeLineJoin="Round"
+                    Stretch="Uniform"
+                    Margin="{StaticResource CheckMarkInnerMargin}"
+                    Visibility="Collapsed"/>
+            </Border>
+            <ContentPresenter VerticalAlignment="Center"
+                              RecognizesAccessKey="True"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Mark" Property="Background" Value="{StaticResource AccentBrush}"/>
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+              <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsChecked" Value="True"/>
+                <Condition Property="IsMouseOver" Value="True"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Mark" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+              <Setter TargetName="Mark" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+              <Setter TargetName="Check" Property="Stroke" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource SelectionBorderBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Form radio: same typography/accent as checkbox; no system blue chrome.
+       Grid * column so multi-line Content/hints wrap to dialog width. -->
+  <Style x:Key="AppRadioButtonStyle" TargetType="RadioButton">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="VerticalContentAlignment" Value="Top"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Margin" Value="{StaticResource RadioOptionMargin}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+              <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Mark"
+                    Width="{StaticResource CheckBoxMarkSize}"
+                    Height="{StaticResource CheckBoxMarkSize}"
+                    Margin="{StaticResource CheckBoxMarkMargin}"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource CornerRadio}"
+                    VerticalAlignment="Top"
+                    SnapsToDevicePixels="True">
+              <Ellipse x:Name="Dot"
+                       Width="{StaticResource RadioDotSize}"
+                       Height="{StaticResource RadioDotSize}"
+                       Fill="{StaticResource TextBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="Collapsed"/>
+            </Border>
+            <ContentPresenter Grid.Column="1"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              RecognizesAccessKey="True"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Mark" Property="Background" Value="{StaticResource AccentBrush}"/>
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+              <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsChecked" Value="True"/>
+                <Condition Property="IsMouseOver" Value="True"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Mark" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+              <Setter TargetName="Mark" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+              <Setter TargetName="Dot" Property="Fill" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Mark" Property="BorderBrush" Value="{StaticResource SelectionBorderBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextStyle}">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Margin" Value="{StaticResource SectionTitleMargin}"/>
+  </Style>
+
+  <!-- Section header inside FormSection: FieldPrompt metrics + SemiBold like list groups. -->
+  <Style x:Key="FormSectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource FieldPromptStyle}">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Margin" Value="{StaticResource FormSectionTitleMargin}"/>
+  </Style>
+
+  <!-- Icon-only toolbar buttons above settings lists (Add / Edit / Delete). -->
+  <Style x:Key="SettingsIconButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+    <Setter Property="Width" Value="{StaticResource SettingsIconButtonSize}"/>
+    <Setter Property="Height" Value="{StaticResource SettingsIconButtonSize}"/>
+    <Setter Property="Padding" Value="{StaticResource ZeroThickness}"/>
+    <Setter Property="Margin" Value="{StaticResource SettingsToolbarButtonGapMargin}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+  </Style>
+
+  <!-- Full-width nav row in Settings that opens a list editor. -->
+  <Style x:Key="SettingsNavButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="Height" Value="{StaticResource ButtonHeightSecondary}"/>
+    <Setter Property="Margin" Value="{StaticResource SettingsNavButtonMargin}"/>
+    <Setter Property="Padding" Value="{StaticResource PrimaryButtonPadding}"/>
+  </Style>
+
+  <!-- Centered secondary for dialogs (OK / Cancel / Да / Нет) -->
+  <Style x:Key="DialogSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="MinWidth" Value="{StaticResource DialogButtonMinWidth}"/>
+    <Setter Property="Height" Value="{StaticResource ButtonHeightSecondary}"/>
+  </Style>
+
+  <Style x:Key="DialogPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="MinWidth" Value="{StaticResource DialogButtonMinWidth}"/>
+    <Setter Property="Height" Value="{StaticResource ButtonHeightSecondary}"/>
+  </Style>
+
+  <!-- Label above a form control: same size/color as body text. -->
+  <Style x:Key="FormLabelStyle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="{StaticResource FormLabelMargin}"/>
+    <Style.Triggers>
+      <!-- TextBlock does not gray out with parent IsEnabled unless styled. -->
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Nested fields under a connect-kind radio.
+       Mute via IsEnabled cascade + shared DisabledTextBrush on children — no extra Opacity
+       (that stacked with DisabledTextBrush and made labels/fields different grays). -->
+  <Style x:Key="ConnectDetailPanelStyle" TargetType="StackPanel"/>
+
+  <!-- Form text fields: same template as search; tighter padding than FindBox. -->
+  <Style x:Key="AppTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource FindBoxStyle}">
+    <Setter Property="Padding" Value="{StaticResource FormFieldPadding}"/>
+  </Style>
+
+  <Style x:Key="AppComboBoxItemStyle" TargetType="ComboBoxItem">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="{StaticResource ComboBoxItemPadding}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Combo inside FindFieldStyle (same chrome/focus as TextBox; no system blue border). -->
+  <Style x:Key="AppComboBoxStyle" TargetType="ComboBox">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="{StaticResource FormFieldPadding}"/>
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource AppComboBoxItemStyle}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid SnapsToDevicePixels="True" ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+              <ColumnDefinition Width="{StaticResource ComboChevronColumnGridWidth}"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Full-width hit target; chevron column uses opaque fill. -->
+            <ToggleButton x:Name="ToggleButton"
+                          Grid.Column="0"
+                          Grid.ColumnSpan="2"
+                          Focusable="False"
+                          ClickMode="Press"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border Background="Transparent" SnapsToDevicePixels="True">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                        <ColumnDefinition Width="{StaticResource ComboChevronColumnGridWidth}"/>
+                      </Grid.ColumnDefinitions>
+                      <Border Grid.Column="1"
+                              Background="{StaticResource SurfaceBrush}"
+                              BorderBrush="{StaticResource BorderBrush}"
+                              BorderThickness="{StaticResource FieldAffordanceBorder}"
+                              SnapsToDevicePixels="True">
+                        <TextBlock Text="&#xE70D;"
+                                   FontFamily="{StaticResource IconFont}"
+                                   FontSize="{StaticResource FontSizeIconSm}"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Opacity="{StaticResource IconMutedOpacity}"/>
+                      </Border>
+                    </Grid>
+                  </Border>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+
+            <!-- Ellipsis in the text column only — never draw under the chevron. -->
+            <TextBlock Grid.Column="0"
+                       Margin="{TemplateBinding Padding}"
+                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                       FontFamily="{TemplateBinding FontFamily}"
+                       FontSize="{TemplateBinding FontSize}"
+                       Foreground="{TemplateBinding Foreground}"
+                       Text="{Binding SelectedItem.Content, RelativeSource={RelativeSource TemplatedParent}}"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="NoWrap"
+                       IsHitTestVisible="False"/>
+
+            <Popup Grid.Column="0"
+                   Grid.ColumnSpan="2"
+                   Placement="Bottom"
+                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                   AllowsTransparency="True"
+                   Focusable="False"
+                   PopupAnimation="Fade">
+              <Border Background="{StaticResource SurfaceBrush}"
+                      BorderBrush="{StaticResource BorderBrush}"
+                      BorderThickness="1"
+                      Padding="{StaticResource MenuPadding}"
+                      MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                      MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                      SnapsToDevicePixels="True">
+                <ScrollViewer CanContentScroll="True">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Default window look for dialogs / main -->
+  <Style x:Key="AppWindowStyle" TargetType="Window">
+    <Setter Property="Background" Value="{StaticResource BgBrush}"/>
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- Flat scrollbar matching form chrome -->
+  <Style x:Key="AppScrollBarThumbStyle" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="Bd"
+                  Background="{StaticResource ScrollThumbBrush}"
+                  CornerRadius="{StaticResource CornerScrollThumb}"
+                  Margin="{StaticResource ScrollThumbMargin}"
+                  SnapsToDevicePixels="True"/>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="AppScrollBarPageButtonStyle" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <ControlTemplate x:Key="AppVerticalScrollBarTemplate" TargetType="ScrollBar">
+    <Grid Background="{StaticResource ScrollTrackBrush}" SnapsToDevicePixels="True">
+      <Track x:Name="PART_Track" IsDirectionReversed="True" Focusable="False">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="ScrollBar.PageUpCommand"
+                        Style="{StaticResource AppScrollBarPageButtonStyle}"/>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Style="{StaticResource AppScrollBarThumbStyle}"/>
+        </Track.Thumb>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="ScrollBar.PageDownCommand"
+                        Style="{StaticResource AppScrollBarPageButtonStyle}"/>
+        </Track.IncreaseRepeatButton>
+      </Track>
+    </Grid>
+  </ControlTemplate>
+
+  <ControlTemplate x:Key="AppHorizontalScrollBarTemplate" TargetType="ScrollBar">
+    <Grid Background="{StaticResource ScrollTrackBrush}" SnapsToDevicePixels="True">
+      <Track x:Name="PART_Track" Focusable="False">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Command="ScrollBar.PageLeftCommand"
+                        Style="{StaticResource AppScrollBarPageButtonStyle}"/>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Style="{StaticResource AppScrollBarThumbStyle}"/>
+        </Track.Thumb>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Command="ScrollBar.PageRightCommand"
+                        Style="{StaticResource AppScrollBarPageButtonStyle}"/>
+        </Track.IncreaseRepeatButton>
+      </Track>
+    </Grid>
+  </ControlTemplate>
+
+  <Style x:Key="AppScrollBarStyle" TargetType="ScrollBar">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="{StaticResource ScrollTrackBrush}"/>
+    <Setter Property="Width" Value="{StaticResource ScrollBarThickness}"/>
+    <Setter Property="MinWidth" Value="{StaticResource ScrollBarThickness}"/>
+    <Setter Property="Template" Value="{StaticResource AppVerticalScrollBarTemplate}"/>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="Height" Value="{StaticResource ScrollBarThickness}"/>
+        <Setter Property="MinHeight" Value="{StaticResource ScrollBarThickness}"/>
+        <Setter Property="Template" Value="{StaticResource AppHorizontalScrollBarTemplate}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- App-wide default scrollbar -->
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource AppScrollBarStyle}"/>
+
+  <!-- Transparent container — row chrome comes from the BaseNode DataTemplate -->
+  <Style x:Key="AppListBoxItemStyle" TargetType="ListBoxItem">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Margin" Value="0"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border Background="{TemplateBinding Background}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Plain string / DisplayMemberPath lists: accent selection (no system blue). -->
+  <Style x:Key="AppSelectableListBoxItemStyle" TargetType="ListBoxItem">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="{StaticResource ComboBoxItemPadding}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter VerticalAlignment="Center"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- TreeViewItem: accent selection via SystemColors (keeps expanders). -->
+  <Style x:Key="AppTreeViewItemStyle" TargetType="TreeViewItem">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Style.Resources>
+      <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
+                       Color="{StaticResource AccentSoftColor}"/>
+      <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
+                       Color="{StaticResource TextColor}"/>
+      <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}"
+                       Color="{StaticResource AccentSoftColor}"/>
+      <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}"
+                       Color="{StaticResource TextColor}"/>
+    </Style.Resources>
+  </Style>
+
+  <!-- TreeView typography; implicit item style covers code-created nodes. -->
+  <Style x:Key="AppTreeViewStyle" TargetType="TreeView">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+    <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="{StaticResource ZeroThickness}"/>
+    <Setter Property="Padding" Value="{StaticResource ListPadding}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="ItemContainerStyle" Value="{StaticResource AppTreeViewItemStyle}"/>
+    <Style.Resources>
+      <Style TargetType="TreeViewItem" BasedOn="{StaticResource AppTreeViewItemStyle}"/>
+    </Style.Resources>
+  </Style>
+
+  <!-- Compact glyph inside browse affordance (open-folder next to «…»). -->
+  <Style x:Key="AffordanceIconStyle" TargetType="TextBlock" BasedOn="{StaticResource RowIconStyle}">
+    <Setter Property="FontSize" Value="{StaticResource FontSizeIconSm}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+        <Setter Property="Opacity" Value="1"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+</ResourceDictionary>
+
+

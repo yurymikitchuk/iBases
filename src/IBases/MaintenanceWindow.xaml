@@ -1,0 +1,215 @@
+<Window x:Class="IBases.MaintenanceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource AppWindowStyle}"
+        Title="Обслуживание"
+        Width="{StaticResource MaintenanceWindowWidth}"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        TextOptions.TextFormattingMode="Display"
+        Loaded="OnLoaded">
+
+  <Grid Margin="{StaticResource DialogPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource StarGridHeight}"/>
+      <RowDefinition Height="{StaticResource AutoGridHeight}"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="{StaticResource DialogBodyMargin}">
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock x:Name="TitleText"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <TextBlock x:Name="ConnectText"
+                     Style="{StaticResource CaptionTextStyle}"
+                     TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Платформа"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <TextBlock Text="Какая 1С будет использована при запуске этой базы (по Version=, DefaultVersion и разрядности)."
+                     Style="{StaticResource SectionHintStyle}"/>
+
+          <DockPanel LastChildFill="True"
+                     Margin="{StaticResource FormFieldGapMargin}">
+            <TextBlock DockPanel.Dock="Right"
+                       x:Name="RequestedVersionText"
+                       Style="{StaticResource BodyTextStyle}"
+                       Margin="{StaticResource StatusMetaMargin}"/>
+            <TextBlock Text="В карточке базы"
+                       Style="{StaticResource CaptionTextStyle}"
+                       VerticalAlignment="Center"/>
+          </DockPanel>
+
+          <DockPanel LastChildFill="True"
+                     Margin="{StaticResource ZeroThickness}">
+            <TextBlock DockPanel.Dock="Right"
+                       x:Name="ResolvedVersionText"
+                       Style="{StaticResource BodyTextStyle}"
+                       Margin="{StaticResource StatusMetaMargin}"/>
+            <TextBlock Text="Будет запущена"
+                       Style="{StaticResource CaptionTextStyle}"
+                       VerticalAlignment="Center"/>
+          </DockPanel>
+
+          <TextBlock x:Name="PlatformWarningText"
+                     Style="{StaticResource DangerHintStyle}"
+                     Visibility="Collapsed"
+                     Margin="{StaticResource FormFieldGapMargin}"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Кэш конфигурации"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <TextBlock Text="Временные файлы 1С: метаданные, формы, картинки. Если интерфейс «ломается» или тормозит — обычно помогает очистка. Данные базы не удаляются."
+                     Style="{StaticResource SectionHintStyle}"/>
+
+          <Grid Margin="{StaticResource FormFieldGapMargin}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+              <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CacheSizeBarTrackStyle}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition x:Name="LocalSizeFillCol" Width="{StaticResource ZeroStarGridWidth}"/>
+                  <ColumnDefinition x:Name="LocalSizeRestCol" Width="{StaticResource OneStarGridWidth}"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CacheSizeBarFillStyle}"/>
+              </Grid>
+            </Border>
+            <TextBlock Grid.Column="1"
+                       x:Name="LocalSizeText"
+                       Style="{StaticResource BodyTextStyle}"
+                       VerticalAlignment="Center"
+                       Margin="{StaticResource StatusMetaMargin}"/>
+          </Grid>
+
+          <TextBlock Text="Папка"
+                     Style="{StaticResource FormLabelStyle}"/>
+          <DockPanel LastChildFill="True"
+                     Margin="{StaticResource ZeroThickness}">
+            <Button x:Name="ClearLocalButton"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource DialogSecondaryButtonStyle}"
+                    VerticalAlignment="Stretch"
+                    Click="OnClearLocalClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE74D;" Style="{StaticResource ButtonIconStyle}"/>
+                <TextBlock Text="Очистить" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Border Style="{StaticResource FindFieldStyle}"
+                    ClipToBounds="True"
+                    Margin="{StaticResource DialogButtonGapMargin}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                  <ColumnDefinition Width="{StaticResource ComboChevronColumnGridWidth}"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="LocalPathBox"
+                         Grid.Column="0"
+                         Style="{StaticResource AppTextBoxStyle}"
+                         IsReadOnly="True"
+                         ClipToBounds="True"/>
+                <Button x:Name="OpenLocalButton"
+                        Grid.Column="1"
+                        Style="{StaticResource BrowseFieldButtonStyle}"
+                        ToolTip="Открыть в проводнике"
+                        Click="OnOpenLocalClick">
+                  <TextBlock Text="&#xE8DA;" Style="{StaticResource AffordanceIconStyle}"/>
+                </Button>
+              </Grid>
+            </Border>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Настройки входа"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <TextBlock Text="Сохранённые параметры запуска 1С для этой базы (имя пользователя, варианты входа). После очистки 1С может снова спросить логин."
+                     Style="{StaticResource SectionHintStyle}"/>
+
+          <Grid Margin="{StaticResource FormFieldGapMargin}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+              <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CacheSizeBarTrackStyle}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition x:Name="RoamingSizeFillCol" Width="{StaticResource ZeroStarGridWidth}"/>
+                  <ColumnDefinition x:Name="RoamingSizeRestCol" Width="{StaticResource OneStarGridWidth}"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CacheSizeBarFillStyle}"/>
+              </Grid>
+            </Border>
+            <TextBlock Grid.Column="1"
+                       x:Name="RoamingSizeText"
+                       Style="{StaticResource BodyTextStyle}"
+                       VerticalAlignment="Center"
+                       Margin="{StaticResource StatusMetaMargin}"/>
+          </Grid>
+
+          <TextBlock Text="Папка"
+                     Style="{StaticResource FormLabelStyle}"/>
+          <DockPanel LastChildFill="True"
+                     Margin="{StaticResource ZeroThickness}">
+            <Button x:Name="ClearRoamingButton"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource DialogSecondaryButtonStyle}"
+                    VerticalAlignment="Stretch"
+                    Click="OnClearRoamingClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE74D;" Style="{StaticResource ButtonIconStyle}"/>
+                <TextBlock Text="Очистить" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Border Style="{StaticResource FindFieldStyle}"
+                    ClipToBounds="True"
+                    Margin="{StaticResource DialogButtonGapMargin}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                  <ColumnDefinition Width="{StaticResource ComboChevronColumnGridWidth}"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="RoamingPathBox"
+                         Grid.Column="0"
+                         Style="{StaticResource AppTextBoxStyle}"
+                         IsReadOnly="True"
+                         ClipToBounds="True"/>
+                <Button x:Name="OpenRoamingButton"
+                        Grid.Column="1"
+                        Style="{StaticResource BrowseFieldButtonStyle}"
+                        ToolTip="Открыть в проводнике"
+                        Click="OnOpenRoamingClick">
+                  <TextBlock Text="&#xE8DA;" Style="{StaticResource AffordanceIconStyle}"/>
+                </Button>
+              </Grid>
+            </Border>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="{StaticResource DialogFooterMargin}">
+      <Button Content="Закрыть"
+              Style="{StaticResource DialogSecondaryButtonStyle}"
+              IsCancel="True"
+              IsDefault="True"
+              Click="OnCloseClick"/>
+    </StackPanel>
+  </Grid>
+</Window>

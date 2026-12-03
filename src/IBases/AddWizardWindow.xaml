@@ -1,0 +1,359 @@
+<Window x:Class="IBases.AddWizardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource AppWindowStyle}"
+        Title="Добавление информационной базы / группы"
+        Width="{StaticResource EditBaseWindowWidth}"
+        MinWidth="{StaticResource EditBaseWindowMinWidth}"
+        SizeToContent="Height"
+        WindowStartupLocation="Manual"
+        ResizeMode="NoResize"
+        TextOptions.TextFormattingMode="Display"
+        ShowInTaskbar="False"
+        Loaded="OnLoaded">
+
+  <Grid Margin="{StaticResource DialogPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource StarGridHeight}"/>
+      <RowDefinition Height="{StaticResource AutoGridHeight}"/>
+    </Grid.RowDefinitions>
+
+    <!-- Step 0: stock first page wording -->
+    <StackPanel x:Name="PageChoice" Grid.Row="0" Margin="{StaticResource DialogBodyMargin}">
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Добавление информационной базы в список:"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+
+          <RadioButton x:Name="ChoiceNewRadio"
+                       GroupName="AddChoice"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       IsChecked="True">
+            <StackPanel>
+              <TextBlock Text="Создание новой информационной базы"
+                         Style="{StaticResource BodyTextStyle}"/>
+              <TextBlock Style="{StaticResource RadioHintStyle}"
+                         Text="Создание информационной базы из поставляемой конфигурации, поставляемой демонстрационной базы или создание пустой информационной базы без конфигурации"/>
+            </StackPanel>
+          </RadioButton>
+
+          <RadioButton x:Name="ChoiceExistingRadio"
+                       GroupName="AddChoice"
+                       Style="{StaticResource AppRadioButtonStyle}">
+            <StackPanel>
+              <TextBlock Text="Добавление в список существующей информационной базы"
+                         Style="{StaticResource BodyTextStyle}"/>
+              <TextBlock Style="{StaticResource RadioHintStyle}"
+                         Text="Включение в список ранее созданной информационной базы, расположенной на веб-сервере (в интернете), на данном компьютере, в локальной сети или на сервере 1С:Предприятия"/>
+            </StackPanel>
+          </RadioButton>
+
+          <RadioButton x:Name="ChoiceGroupRadio"
+                       GroupName="AddChoice"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       Margin="{StaticResource ZeroThickness}">
+            <StackPanel>
+              <TextBlock Text="Создание новой группы"
+                         Style="{StaticResource BodyTextStyle}"/>
+              <TextBlock Style="{StaticResource RadioHintStyle}"
+                         Text="Создание группы в дереве информационных баз"/>
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Pick IB when .v8i contains several Connect sections -->
+    <StackPanel x:Name="PageLinkPick" Grid.Row="0" Margin="{StaticResource DialogBodyMargin}" Visibility="Collapsed">
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Выберите информационную базу из файла"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <Border Style="{StaticResource PanelChromeStyle}"
+                  Height="{StaticResource TemplatePickerHeight}"
+                  Margin="{StaticResource FormFieldGapMargin}">
+            <ListBox x:Name="LinkBaseList"
+                     BorderThickness="{StaticResource ZeroThickness}"
+                     Background="{StaticResource TransparentBrush}"
+                     Padding="{StaticResource ListPadding}"
+                     ItemContainerStyle="{StaticResource AppSelectableListBoxItemStyle}"
+                     MouseDoubleClick="OnLinkBaseDoubleClick"/>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Stock second page for «новая ИБ»: template / empty (+ inline template picker) -->
+    <StackPanel x:Name="PageNewKind" Grid.Row="0" Margin="{StaticResource DialogBodyMargin}" Visibility="Collapsed">
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <RadioButton x:Name="ChoiceTemplateRadio"
+                       GroupName="NewKind"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       Checked="OnNewKindChanged">
+            <StackPanel>
+              <TextBlock Text="Создание информационной базы из шаблона"
+                         Style="{StaticResource BodyTextStyle}"/>
+              <TextBlock Style="{StaticResource RadioHintStyle}"
+                         Text="Выберите поставляемую конфигурацию для начала работы или демонстрационный пример для ознакомления"/>
+            </StackPanel>
+          </RadioButton>
+
+          <StackPanel x:Name="TemplatePickerPanel"
+                      Style="{StaticResource ConnectDetailPanelStyle}"
+                      Margin="{StaticResource RadioNestedPickerMargin}"
+                      IsEnabled="False">
+            <Border Style="{StaticResource PanelChromeStyle}"
+                    Height="{StaticResource TemplatePickerHeight}"
+                    Margin="{StaticResource ButtonGapMargin}">
+              <TreeView x:Name="TemplateTree"
+                        Style="{StaticResource AppTreeViewStyle}"
+                        SelectedItemChanged="OnTemplateSelected"/>
+            </Border>
+            <Button Style="{StaticResource SettingsNavButtonStyle}"
+                    Margin="{StaticResource ZeroThickness}"
+                    HorizontalAlignment="Stretch"
+                    Click="OnTemplateFoldersClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE8B7;" Style="{StaticResource ButtonIconStyle}"/>
+                <TextBlock Text="Каталоги шаблонов..." VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <RadioButton x:Name="ChoiceNewEmptyRadio"
+                       GroupName="NewKind"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       IsChecked="True"
+                       Margin="{StaticResource ZeroThickness}"
+                       Checked="OnNewKindChanged">
+            <TextBlock Style="{StaticResource BodyTextStyle}"
+                       Text="Создание информационной базы без конфигурации для разработки новой конфигурации или загрузки выгруженной ранее информационной базы"/>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Group -->
+    <StackPanel x:Name="PageGroup" Grid.Row="0" Margin="{StaticResource DialogBodyMargin}" Visibility="Collapsed">
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Наименование группы"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <Border Style="{StaticResource FindFieldStyle}">
+            <TextBox x:Name="GroupNameBox" Style="{StaticResource AppTextBoxStyle}"/>
+          </Border>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Группа"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <Border Style="{StaticResource FindFieldStyle}">
+            <ComboBox x:Name="GroupParentBox" Style="{StaticResource AppComboBoxStyle}"/>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Base identity + connect -->
+    <StackPanel x:Name="PageBase" Grid.Row="0" Margin="{StaticResource DialogBodyMargin}" Visibility="Collapsed">
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Наименование информационной базы"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <Border Style="{StaticResource FindFieldStyle}" Margin="{StaticResource FormFieldGapMargin}">
+            <TextBox x:Name="BaseNameBox" Style="{StaticResource AppTextBoxStyle}"/>
+          </Border>
+          <TextBlock Text="Комментарий (виден только в iBases)"
+                     Style="{StaticResource FormLabelStyle}"/>
+          <Border Style="{StaticResource FindFieldStyle}"
+                  Height="{StaticResource FormCommentHeight}"
+                  MinHeight="{StaticResource FormCommentHeight}">
+            <TextBox x:Name="CommentBox" Style="{StaticResource AppTextBoxStyle}"
+                     AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalContentAlignment="Top"
+                     VerticalScrollBarVisibility="Auto"/>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Тип расположения информационной базы"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <RadioButton x:Name="KindFileRadio"
+                       GroupName="ConnectKind"
+                       Content="На данном компьютере или на компьютере в локальной сети"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       Checked="OnConnectKindChanged"/>
+          <StackPanel x:Name="FilePanel"
+                      Style="{StaticResource ConnectDetailPanelStyle}"
+                      Margin="{StaticResource RadioNestedMargin}">
+            <TextBlock x:Name="FilePathLabel"
+                       Text="Каталог информационной базы"
+                       Style="{StaticResource FormLabelStyle}"/>
+            <Border Style="{StaticResource FindFieldStyle}"
+                    ClipToBounds="True">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                  <ColumnDefinition Width="{StaticResource ComboChevronColumnGridWidth}"/>
+                  <ColumnDefinition Width="{StaticResource ComboChevronColumnGridWidth}"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="FilePathBox"
+                         Grid.Column="0"
+                         Style="{StaticResource AppTextBoxStyle}"
+                         ClipToBounds="True"/>
+                <Button Grid.Column="1"
+                        Style="{StaticResource BrowseFieldButtonStyle}"
+                        ToolTip="Открыть в проводнике"
+                        Click="OnOpenFilePathClick">
+                  <TextBlock Text="&#xE8DA;" Style="{StaticResource AffordanceIconStyle}"/>
+                </Button>
+                <Button Content="…"
+                        Grid.Column="2"
+                        Style="{StaticResource BrowseFieldButtonStyle}"
+                        ToolTip="Выбрать каталог"
+                        Click="OnBrowseFileClick"/>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <RadioButton x:Name="KindWebRadio"
+                       GroupName="ConnectKind"
+                       Content="На веб-сервере"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       Checked="OnConnectKindChanged"/>
+          <StackPanel x:Name="WebPanel"
+                      Style="{StaticResource ConnectDetailPanelStyle}"
+                      Margin="{StaticResource RadioNestedMargin}">
+            <TextBlock Text="Адрес информационной базы"
+                       Style="{StaticResource FormLabelStyle}"/>
+            <Border Style="{StaticResource FindFieldStyle}">
+              <TextBox x:Name="WebUrlBox" Style="{StaticResource AppTextBoxStyle}"/>
+            </Border>
+          </StackPanel>
+
+          <RadioButton x:Name="KindServerRadio"
+                       GroupName="ConnectKind"
+                       Content="На сервере 1С:Предприятия"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       Checked="OnConnectKindChanged"/>
+          <StackPanel x:Name="ServerPanel"
+                      Style="{StaticResource ConnectDetailPanelStyle}"
+                      Margin="{StaticResource RadioNestedMargin}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                <ColumnDefinition Width="{StaticResource ColumnGapGridWidth}"/>
+                <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="Кластер серверов"
+                           Style="{StaticResource FormLabelStyle}"/>
+                <Border Style="{StaticResource FindFieldStyle}">
+                  <TextBox x:Name="ServerBox" Style="{StaticResource AppTextBoxStyle}"/>
+                </Border>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="Имя информационной базы"
+                           Style="{StaticResource FormLabelStyle}"/>
+                <Border Style="{StaticResource FindFieldStyle}">
+                  <TextBox x:Name="RefBox" Style="{StaticResource AppTextBoxStyle}"/>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Группа"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <Border Style="{StaticResource FindFieldStyle}">
+            <ComboBox x:Name="BaseFolderBox" Style="{StaticResource AppComboBoxStyle}"/>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Launch params (existing / new empty) -->
+    <StackPanel x:Name="PageLaunch" Grid.Row="0" Margin="{StaticResource DialogBodyMargin}" Visibility="Collapsed">
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Вариант аутентификации"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <RadioButton x:Name="WaAutoRadio"
+                       GroupName="Wa"
+                       Content="Выбирать автоматически"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       IsChecked="True"/>
+          <RadioButton x:Name="WaPromptRadio"
+                       GroupName="Wa"
+                       Content="Запрашивать имя и пароль"
+                       Style="{StaticResource AppRadioButtonStyle}"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Основной режим запуска"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <RadioButton x:Name="AppAutoRadio"
+                       GroupName="AppMode"
+                       Content="Выбирать автоматически"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       IsChecked="True"/>
+          <RadioButton x:Name="AppThinRadio"
+                       GroupName="AppMode"
+                       Content="Тонкий клиент"
+                       Style="{StaticResource AppRadioButtonStyle}"/>
+          <RadioButton x:Name="AppWebRadio"
+                       GroupName="AppMode"
+                       Content="Веб-клиент"
+                       Style="{StaticResource AppRadioButtonStyle}"/>
+          <RadioButton x:Name="AppThickRadio"
+                       GroupName="AppMode"
+                       Content="Толстый клиент"
+                       Style="{StaticResource AppRadioButtonStyle}"
+                       Margin="{StaticResource FormFieldGapMargin}"/>
+          <TextBlock Text="Версия 1С:Предприятия"
+                     Style="{StaticResource FormLabelStyle}"/>
+          <Border Style="{StaticResource FindFieldStyle}">
+            <TextBox x:Name="VersionBox"
+                     Style="{StaticResource AppTextBoxStyle}"
+                     Text="8.3"/>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Grid Grid.Row="1" Margin="{StaticResource DialogFooterMargin}">
+      <Button x:Name="BackButton"
+              Content="&lt; Назад"
+              Style="{StaticResource DialogSecondaryButtonStyle}"
+              HorizontalAlignment="Left"
+              IsEnabled="False"
+              Click="OnBackClick"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="NextButton"
+                Content="Далее &gt;"
+                Style="{StaticResource DialogPrimaryButtonStyle}"
+                Margin="{StaticResource DialogButtonGapMargin}"
+                IsDefault="True"
+                Click="OnNextClick"/>
+        <Button x:Name="DoneButton"
+                Content="Готово"
+                Style="{StaticResource DialogPrimaryButtonStyle}"
+                Margin="{StaticResource DialogButtonGapMargin}"
+                Visibility="Collapsed"
+                Click="OnDoneClick"/>
+        <Button Content="Отмена"
+                Style="{StaticResource DialogSecondaryButtonStyle}"
+                IsCancel="True"
+                Click="OnCancelClick"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

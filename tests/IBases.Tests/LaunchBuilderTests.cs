@@ -1,0 +1,286 @@
+using IBases.Models;
+using IBases.Services;
+using Xunit;
+
+namespace IBases.Tests;
+
+public class LaunchBuilderTests
+{
+    [Fact]
+    public void ConnectInfo_parses_file_server_and_ws()
+    {
+        Assert.True(ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var file));
+        Assert.Equal(ConnectInfo.ConnectKind.File, file.Kind);
+        Assert.Equal(@"D:\Bases\Demo", file.FilePath);
+
+        Assert.True(ConnectInfo.TryParse("Srvr=\"SRV:1541\";Ref=\"Ext\";", out var srv));
+        Assert.Equal(ConnectInfo.ConnectKind.Server, srv.Kind);
+        Assert.Equal(@"SRV:1541\Ext", srv.ServerPath);
+
+        Assert.True(ConnectInfo.TryParse("ws=\"https://host/base\";", out var ws));
+        Assert.Equal(ConnectInfo.ConnectKind.Web, ws.Kind);
+        Assert.Equal("https://host/base", ws.WebUrl);
+    }
+
+    [Fact]
+    public void BuildArgs_file_enterprise_with_low_speed()
+    {
+        ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
+        var args = LaunchBuilder.BuildArgs("ENTERPRISE", connect, lowSpeed: true, "/Debug");
+        Assert.Equal("ENTERPRISE /F\"D:\\Bases\\Demo\" /O Low /Debug", args);
+    }
+
+    [Fact]
+    public void BuildArgs_uses_IBName_and_saved_user()
+    {
+        ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
+        var args = LaunchBuilder.BuildArgs(
+            "ENTERPRISE",
+            connect,
+            lowSpeed: false,
+            additionalParameters: null,
+            useWindowsAuth: true,
+            useWebServerOsAuth: false,
+            userName: "Администратор",
+            listName: "Demo (File=\"D:\\Bases\\Demo\")");
+        Assert.Equal(
+            "ENTERPRISE /IBName\"Demo (File=\"\"D:\\Bases\\Demo\"\")\" /N\"Администратор\" /WSA-",
+            args);
+    }
+
+    [Fact]
+    public void BuildArgs_WA0_adds_WA_minus()
+    {
+        ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
+        var args = LaunchBuilder.BuildArgs(
+            "ENTERPRISE",
+            connect,
+            lowSpeed: false,
+            additionalParameters: null,
+            useWindowsAuth: false,
+            listName: "Demo");
+        Assert.Equal("ENTERPRISE /IBName\"Demo\" /WA-", args);
+    }
+
+    [Fact]
+    public void BuildArgs_does_not_override_N_or_WA_from_additional()
+    {
+        ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
+        var args = LaunchBuilder.BuildArgs(
+            "ENTERPRISE",
+            connect,
+            lowSpeed: false,
+            additionalParameters: "/N\"Ivan\" /WA-",
+            useWindowsAuth: false,
+            userName: "Other",
+            listName: "Demo");
+        Assert.Equal("ENTERPRISE /IBName\"Demo\" /N\"Ivan\" /WA-", args);
+    }
+
+    [Fact]
+    public void MergeAdditionalParameters_empty_one_shot_keeps_base()
+        => Assert.Equal("/Debug", LaunchBuilder.MergeAdditionalParameters("/Debug", "  "));
+
+    [Fact]
+    public void MergeAdditionalParameters_one_shot_overrides_N_and_appends()
+    {
+        var merged = LaunchBuilder.MergeAdditionalParameters(
+            "/N\"Old\" /Debug",
+            "/N\"New\" /UC\"42\"");
+        Assert.Equal("/Debug /N\"New\" /UC\"42\"", merged);
+    }
+
+    [Fact]
+    public void RemoveSwitch_handles_quoted_value_and_WA_sign()
+    {
+        Assert.Equal("/Debug", LaunchBuilder.RemoveSwitch("/N\"Ivan\" /Debug", "/N"));
+        Assert.Equal("/N\"Ivan\"", LaunchBuilder.RemoveSwitch("/N\"Ivan\" /WA-", "/WA"));
+    }
+
+    [Fact]
+    public void SavedUserStore_reads_def_usr_jsonish()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "ibases-def-" + Guid.NewGuid().ToString("N") + ".usr");
+        try
+        {
+            File.WriteAllText(path, "{\"Администратор\"}", new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            Assert.True(SavedUserStore.TryReadDefUsr(path, out var name));
+            Assert.Equal("Администратор", name);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void SavedUserStore_reads_lognhist_first_user()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "ibases-hist-" + Guid.NewGuid().ToString("N") + ".reg");
+        try
+        {
+            var body = "{0,0,\"\",\"\",0,1,\r\n{0,2,\r\n{\"Первый\",\"Второй\"}\r\n}\r\n}";
+            File.WriteAllText(path, body, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            Assert.True(SavedUserStore.TryReadLognhist(path, out var name));
+            Assert.Equal("Первый", name);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void BuildArgs_server_designer()
+    {
+        ConnectInfo.TryParse("Srvr=\"SRV\";Ref=\"Ext\";", out var connect);
+        var args = LaunchBuilder.BuildArgs("DESIGNER", connect, lowSpeed: false, null);
+        Assert.Equal("DESIGNER /S\"SRV\\Ext\"", args);
+    }
+
+    [Fact]
+    public void ResolveMode_menu_override_wins_else_v8i_else_thin()
+    {
+        Assert.Equal(ClientAppMode.ThickClient,
+            LaunchBuilder.ResolveMode(ClientAppMode.ThickClient, ClientAppMode.ThinClient));
+        Assert.Equal(ClientAppMode.WebClient,
+            LaunchBuilder.ResolveMode(ClientAppMode.Auto, ClientAppMode.WebClient));
+        Assert.Equal(ClientAppMode.ThinClient,
+            LaunchBuilder.ResolveMode(ClientAppMode.Auto, ClientAppMode.Auto));
+    }
+
+    [Fact]
+    public void BuildEnterprise_uses_thin_exe_for_auto()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3",
+            AppMode = ClientAppMode.Auto
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.Auto, prefs);
+        Assert.True(plan.Ok, plan.Error);
+        Assert.False(plan.IsWebBrowser);
+        Assert.Contains("1cv8c.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith("ENTERPRISE /F", plan.Arguments);
+    }
+
+    [Fact]
+    public void BuildDesigner_uses_thick_exe()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3"
+        };
+
+        var plan = LaunchBuilder.BuildDesigner(node, prefs);
+        Assert.True(plan.Ok, plan.Error);
+        Assert.Contains("1cv8.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith("DESIGNER /F", plan.Arguments);
+    }
+
+    [Fact]
+    public void BuildEnterprise_web_client_opens_browser_url()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Web",
+            ConnectString = "ws=\"https://example/base\"",
+            Kind = BaseNodeKind.InfoBase,
+            AppMode = ClientAppMode.WebClient
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.WebClient, prefs);
+        Assert.True(plan.Ok, plan.Error);
+        Assert.True(plan.IsWebBrowser);
+        Assert.Equal("https://example/base", plan.Url);
+    }
+
+    [Fact]
+    public void PlatformLocator_VersionMatches_prefix()
+    {
+        Assert.True(PlatformLocator.VersionMatches("8.3.26.1581", "8.3"));
+        Assert.True(PlatformLocator.VersionMatches("8.3.26.1581", "8.3.26"));
+        Assert.False(PlatformLocator.VersionMatches("8.3.26.1581", "8.2"));
+    }
+
+    [Fact]
+    public void NavigationLink_normalizes_external_schemes()
+    {
+        Assert.True(NavigationLink.TryNormalize("  e1c://server/base#e1cib/data/X  ", out var e1c, out var err));
+        Assert.Null(err);
+        Assert.Equal("e1c://server/base#e1cib/data/X", e1c);
+
+        Assert.True(NavigationLink.TryNormalize("\"https://host/base\"", out var https, out _));
+        Assert.Equal("https://host/base", https);
+
+        Assert.False(NavigationLink.TryNormalize("e1cib/data/Doc", out _, out var relativeErr));
+        Assert.Contains("внешнюю", relativeErr, StringComparison.OrdinalIgnoreCase);
+
+        Assert.False(NavigationLink.TryNormalize("   ", out _, out var emptyErr));
+        Assert.Equal("Укажите ссылку.", emptyErr);
+    }
+
+    [Fact]
+    public void BuildUrlNavigate_builds_enterprise_url_args()
+    {
+        var prefs = new UiPrefs();
+        // Without an installed platform this fails — assert arg shape via Quote path when platform exists,
+        // otherwise only validate rejection of bad links.
+        var bad = LaunchBuilder.BuildUrlNavigate("e1cib/data/X", prefs);
+        Assert.False(bad.Ok);
+        Assert.Contains("внешнюю", bad.Error, StringComparison.OrdinalIgnoreCase);
+
+        var plan = LaunchBuilder.BuildUrlNavigate("e1c://filev/C:/Bases/Demo#e1cib/data/X", prefs);
+        if (!plan.Ok)
+        {
+            Assert.Contains("платформ", plan.Error, StringComparison.OrdinalIgnoreCase);
+            return;
+        }
+
+        Assert.False(plan.IsWebBrowser);
+        Assert.Equal("ENTERPRISE /url\"e1c://filev/C:/Bases/Demo#e1cib/data/X\"", plan.Arguments);
+        Assert.NotNull(plan.ExecutablePath);
+        Assert.True(File.Exists(plan.ExecutablePath));
+    }
+
+    [Fact]
+    public void ResolveAdditionalParameters_adds_DisableLocalSpeech_from_v8i_flag()
+    {
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            Kind = BaseNodeKind.InfoBase,
+            AdditionalParameters = "/Debug",
+            DisableLocalSpeechToText = true
+        };
+        Assert.Equal("/Debug /DisableLocalSpeech", LaunchBuilder.ResolveAdditionalParameters(node));
+    }
+
+    [Fact]
+    public void ResolveAdditionalParameters_does_not_duplicate_legacy_switch()
+    {
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            Kind = BaseNodeKind.InfoBase,
+            AdditionalParameters = "/DisableLocalSpeech /Debug",
+            DisableLocalSpeechToText = true
+        };
+        Assert.Equal("/DisableLocalSpeech /Debug", LaunchBuilder.ResolveAdditionalParameters(node));
+    }
+}

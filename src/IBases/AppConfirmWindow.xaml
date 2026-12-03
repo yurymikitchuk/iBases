@@ -1,0 +1,61 @@
+<Window x:Class="IBases.AppConfirmWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource AppWindowStyle}"
+        Title="Запуск 1С:Предприятия"
+        Width="{StaticResource ConfirmWindowWidth}"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        TextOptions.TextFormattingMode="Display">
+
+  <Grid Margin="{StaticResource DialogPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource StarGridHeight}"/>
+      <RowDefinition Height="{StaticResource AutoGridHeight}"/>
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="{StaticResource DialogBodyMargin}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+        <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Tint PNG with MutedBrush like ButtonIconStyle -->
+      <Border Width="{StaticResource DialogIconSize}"
+              Height="{StaticResource DialogIconSize}"
+              Background="{StaticResource MutedBrush}"
+              Opacity="{StaticResource IconMutedOpacity}"
+              VerticalAlignment="Top"
+              SnapsToDevicePixels="True">
+        <Border.OpacityMask>
+          <ImageBrush ImageSource="pack://application:,,,/Assets/QuestionMark.png"
+                      Stretch="Uniform"/>
+        </Border.OpacityMask>
+      </Border>
+
+      <TextBlock x:Name="MessageText"
+                 Grid.Column="1"
+                 Style="{StaticResource BodyTextStyle}"
+                 VerticalAlignment="Center"
+                 Margin="{StaticResource DialogIconGapMargin}"/>
+    </Grid>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="{StaticResource DialogFooterMargin}">
+      <Button x:Name="YesButton"
+              Content="Да"
+              Style="{StaticResource DialogPrimaryButtonStyle}"
+              Margin="{StaticResource DialogButtonGapMargin}"
+              IsDefault="True"
+              Click="OnYesClick"/>
+      <Button Content="Нет"
+              Style="{StaticResource DialogSecondaryButtonStyle}"
+              IsCancel="True"
+              Click="OnNoClick"/>
+    </StackPanel>
+  </Grid>
+</Window>

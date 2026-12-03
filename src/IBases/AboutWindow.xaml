@@ -1,0 +1,77 @@
+<Window x:Class="IBases.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource AppWindowStyle}"
+        Title="О программе"
+        Width="{StaticResource AboutWindowWidth}"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        TextOptions.TextFormattingMode="Display"
+        Loaded="OnLoaded">
+
+  <Grid Margin="{StaticResource DialogPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource StarGridHeight}"/>
+      <RowDefinition Height="{StaticResource AutoGridHeight}"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="{StaticResource DialogBodyMargin}">
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+            <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+          </Grid.ColumnDefinitions>
+
+          <Image Width="{StaticResource AboutLogoSize}"
+                 Height="{StaticResource AboutLogoSize}"
+                 VerticalAlignment="Top"
+                 Stretch="None"
+                 SnapsToDevicePixels="True"
+                 RenderOptions.BitmapScalingMode="NearestNeighbor"
+                 Source="pack://application:,,,/Assets/iBases-48.png"/>
+
+          <StackPanel Grid.Column="1"
+                      Margin="{StaticResource DialogIconGapMargin}">
+            <TextBlock Text="iBases — Запуск 1С:Предприятия"
+                       Style="{StaticResource SectionTitleStyle}"
+                       TextWrapping="Wrap"
+                       Margin="{StaticResource FormLabelMargin}"/>
+            <TextBlock Style="{StaticResource CaptionTextStyle}"
+                       TextWrapping="Wrap"
+                       TextTrimming="None"
+                       Margin="{StaticResource FormFieldGapMargin}">
+              <Run>Быстрый лаунчер списка информационных баз 1С.</Run>
+              <LineBreak/>
+              <Run>Совместим со штатным списком (ibases.v8i), стартует без лишних проверок.</Run>
+              <LineBreak/>
+              <Run>Дополнительно: избранное, комментарии к ИБ, поиск без раскладки, очистка кэша, запуск с параметрами.</Run>
+            </TextBlock>
+            <TextBlock x:Name="VersionText"
+                       Style="{StaticResource BodyTextStyle}"
+                       Margin="{StaticResource FormFieldGapMargin}"/>
+            <TextBlock Text="Скачать актуальный релиз на GitHub"
+                       Style="{StaticResource LinkTextStyle}"
+                       HorizontalAlignment="Left"
+                       Margin="{StaticResource ZeroThickness}"
+                       MouseLeftButtonUp="OnReleasesLinkClick"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="{StaticResource DialogFooterMargin}">
+      <Button x:Name="OkButton"
+              Content="ОК"
+              Style="{StaticResource DialogPrimaryButtonStyle}"
+              IsDefault="True"
+              IsCancel="True"
+              Click="OnOkClick"/>
+    </StackPanel>
+  </Grid>
+</Window>

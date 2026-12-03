@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x86</PlatformTarget>
+    <ApplicationIcon>Assets\iBases.ico</ApplicationIcon>
+    <AssemblyName>iBases</AssemblyName>
+    <RootNamespace>IBases</RootNamespace>
+    <Product>iBases</Product>
+    <Title>iBases</Title>
+    <Description>Быстрый запуск 1С:Предприятия</Description>
+    <Version>0.1.0</Version>
+    <InformationalVersion>0.1.0</InformationalVersion>
+    <!-- Self-contained publish: only Russian BCL/WPF satellites (UI strings are ours). -->
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\iBases-48.png" />
+    <Resource Include="Assets\Database.png" />
+    <Resource Include="Assets\Folder.png" />
+    <Resource Include="Assets\QuestionMark.png" />
+    <Resource Include="Assets\InfoMark.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,389 @@
+﻿[Рабочие базы]
+ID=ecbaa9d2-35d3-4dba-93ed-06aec13d74f9
+OrderInList=-1
+Folder=/
+OrderInTree=512
+External=0
+[ABC.Документооборот КОРП для Беларуси (Srvr="FS3";Ref="DocMngCorpBe")]
+Connect=Srvr="FS3";Ref="DocMngCorpBe";
+ID=d7afabde-7663-4a48-85d7-f5950c3f0db2
+OrderInList=16384
+Folder=/Рабочие базы/Документооборот КОРП для Беларуси 3
+OrderInTree=16384
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+StartupErrorHelpURL=Нет
+StartupErrorHelpText=Нет
+DisableLocalSpeechToText=0
+[ABC.Управление торговлей для Беларуси (Srvr="1Cserver-vel";Ref="TradeNew")]
+Connect=Srvr="1Cserver-vel";Ref="TradeNew";
+ID=e0166efb-6785-43f5-b043-cec537af58a9
+OrderInList=32768
+Folder=/Рабочие базы/Управление торговлей для Беларуси 3
+OrderInTree=16384
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3.10
+DisableLocalSpeechToText=0
+[1C.ABC Моё предприятие (Srvr="FS3";Ref="MyEnterprise")]
+Connect=Srvr="FS3";Ref="MyEnterprise";
+ID=22e6f304-719a-43ce-8270-b2ccb6fb93d5
+OrderInList=49152
+Folder=/Рабочие базы/1C.ABC Моё предприятие
+OrderInTree=16384
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+StartupErrorHelpText=Нет
+DisableLocalSpeechToText=0
+[Базы для разработки и тестирования]
+ID=9d2e7456-ff70-403e-a9ef-11bd143fca83
+OrderInList=-1
+Folder=/
+OrderInTree=768
+External=0
+[1C.ABC Моё предприятие]
+ID=548f37ff-f630-4079-954d-b7f9c4e648cf
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=17408
+External=0
+[Документооборот КОРП для Беларуси 3]
+ID=ac2dabde-0b28-47a6-84e9-91e55050765e
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=17664
+External=0
+[Зарплата и Управление Персоналом для Беларуси 2.5]
+ID=193e7122-251f-4774-b5f2-292f449c8107
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=17920
+External=0
+[Розница для Беларуси 3]
+ID=af240248-6879-49ef-a637-0c81ccc08f97
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=18176
+External=0
+[Управление торговлей для Беларуси 3]
+ID=5d678546-e84b-4766-bbc4-0ab394d69624
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=18432
+External=0
+[ABC.Розница для Беларуси (Srvr="FS3";Ref="RetailBe")]
+Connect=Srvr="FS3";Ref="RetailBe";
+ID=190cba6c-4c13-4807-8288-26ac1a266935
+OrderInList=81920
+Folder=/Рабочие базы/Розница для Беларуси 3
+OrderInTree=16384
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+StartupErrorHelpText=Нет
+DisableLocalSpeechToText=0
+[Торгстрой.Розница для Беларуси (Srvr="FS3";Ref="RetailBeTS")]
+Connect=Srvr="FS3";Ref="RetailBeTS";
+ID=56a2ce11-b0c7-43a1-ba64-e34d2dc66d04
+OrderInList=98304
+Folder=/Рабочие базы/Розница для Беларуси 3
+OrderInTree=16640
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.Зарплата и Управление Персоналом для Беларуси ("FS3";Ref="HrmBe")]
+Connect=Srvr="FS3";Ref="HrmBe";
+ID=793cd109-12ea-4eaf-b01c-979841c90cc3
+OrderInList=114688
+Folder=/Рабочие базы/Зарплата и Управление Персоналом для Беларуси 2.5
+OrderInTree=256
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DefaultApp=ThickClient
+DisableLocalSpeechToText=0
+[ABCПлюс.Зарплата и Управление Персоналом для Беларуси (Srvr="FS3";Ref="HrmBePlus")]
+Connect=Srvr="FS3";Ref="HrmBePlus";
+ID=56320961-3a18-46b1-8e10-a9e2a5b2610f
+OrderInList=131072
+Folder=/Рабочие базы/Зарплата и Управление Персоналом для Беларуси 2.5
+OrderInTree=512
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[1C.ABC Моё предприятие (File="D:\1C8\1Cv83\MyEnterprise")]
+Connect=File="D:\1C8\1Cv83\MyEnterprise";
+ID=fe871d28-7470-4c84-bbcb-3883c2545a85
+OrderInList=147456
+Folder=/Базы для разработки и тестирования
+OrderInTree=256
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[1C.ABC Моё предприятие: Фирма ABC Плюс (File="D:\1C8\1Cv83\MyEnterprisePlus")]
+Connect=File="D:\1C8\1Cv83\MyEnterprisePlus";
+ID=045c1895-331d-4ca8-a152-79296e10c309
+OrderInList=163840
+Folder=/Базы для разработки и тестирования
+OrderInTree=512
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[Демонстрационные базы]
+ID=810de05a-9fb8-4ecf-81f3-96358b056322
+OrderInList=-1
+Folder=/
+OrderInTree=1024
+External=0
+[Управление торговлей для Беларуси, редакция 3.5 (File="D:\1C8\1Cv83\TradeBe")]
+Connect=File="D:\1C8\1Cv83\TradeBe";
+ID=cf0d3715-77bf-435c-a8f9-a26522556a02
+OrderInList=180224
+Folder=/Демонстрационные базы
+OrderInTree=16384
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[1C.ABC Мои финансы (File="D:\Work\1C\1C.ABC\MyFinances")]
+Connect=File="D:\1C8\1Cv83\MyFinances";
+ID=d982f96b-1699-4a23-9bcd-aa79de36aa61
+OrderInList=196608
+Folder=/Базы для разработки и тестирования
+OrderInTree=768
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.Журнал учета товарных документов]
+ID=d7865298-d208-452c-8b70-d02b0dc36c88
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=18688
+External=0
+[ABC.Журнал учета товарных документов (File="L:\1C.8.2\ABC.ЖурналУчетаТоварныхДокументов")]
+Connect=File="L:\1C.8.2\ABC.ЖурналУчетаТоварныхДокументов";
+ID=8e116ee6-083e-42ff-b303-79b6c275f324
+OrderInList=229376
+Folder=/Рабочие базы/ABC.Журнал учета товарных документов
+OrderInTree=256
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3.10
+DefaultApp=ThickClient
+DisableLocalSpeechToText=0
+[ABC.Журнал учета товарных документов (File="D:\1C8\1Cv83\ABC.ЖурналУчетаТоварныхДокументов")]
+Connect=File="D:\1C8\1Cv83\ABC.ЖурналУчетаТоварныхДокументов";
+ID=cc5fb0dd-1e11-4f3d-9f4d-223eae2e30a6
+OrderInList=212992
+Folder=/Базы для разработки и тестирования
+OrderInTree=1024
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3.10
+DefaultApp=ThickClient
+DisableLocalSpeechToText=0
+[ABC.Расчет результатов участников соревнований (File="D:\1C8\1Cv82\ABC.РасчетРезультатовУчастниковСоревнований")]
+Connect=File="D:\1C8\1Cv82\ABC.РасчетРезультатовУчастниковСоревнований";
+ID=83afc3ac-64e1-4a03-ba35-5c985fb64c30
+OrderInList=245760
+Folder=/Базы для разработки и тестирования
+OrderInTree=1280
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.2
+DefaultApp=ThickClient
+DisableLocalSpeechToText=0
+[ABC.Розничная торговля (File="D:\1C8\1Cv82\ABC.РозничнаяТорговля")]
+Connect=File="D:\1C8\1Cv82\ABC.РозничнаяТорговля";
+ID=829b872c-bdbf-437a-9952-f5006614d65a
+OrderInList=262144
+Folder=/Базы для разработки и тестирования
+OrderInTree=1536
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.2
+DefaultApp=ThickClient
+DisableLocalSpeechToText=0
+[ABC.Учет финансовых операций (File="D:\1C8\1Cv82\ABC.УчетФинансовыхОпераций")]
+Connect=File="D:\1C8\1Cv82\ABC.УчетФинансовыхОпераций";
+ID=d18bb8fa-73e7-4f81-a775-361993d47ded
+OrderInList=278528
+Folder=/Базы для разработки и тестирования
+OrderInTree=1792
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.2
+DefaultApp=ThickClient
+DisableLocalSpeechToText=0
+[ABC.Учет времени выполненных работ по проектам (File="D:\1C8\1Cv83\ABC.УчетВремениРаботПоПроектам")]
+Connect=File="D:\1C8\1Cv83\ABC.УчетВремениРаботПоПроектам";
+ID=62335611-5525-44c4-979c-6ba6f68037c4
+OrderInList=294912
+Folder=/Базы для разработки и тестирования
+OrderInTree=2048
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.Учет торговых операций (File="D:\1C8\1Cv83\ABC.УчетТорговыхОпераций")]
+Connect=File="D:\1C8\1Cv83\ABC.УчетТорговыхОпераций";
+ID=3dc4f103-988c-4206-9e66-9e99816810f8
+OrderInList=311296
+Folder=/Базы для разработки и тестирования
+OrderInTree=2304
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.Учет торговых операций (пюре) (File="D:\1C8\1Cv83\ABC.УчетТорговыхОперацийПюре")]
+Connect=File="D:\1C8\1Cv83\ABC.УчетТорговыхОперацийПюре";
+ID=4737b960-7f8c-4d0d-b011-0d3ffbd6000a
+OrderInList=327680
+Folder=/Базы для разработки и тестирования
+OrderInTree=2560
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.Реализация дикорастущей продукции (File="D:\1C8\1Cv83\ABC.РеализацияДикорастущейПродукции")]
+Connect=File="D:\1C8\1Cv83\ABC.РеализацияДикорастущейПродукции";
+ID=ecdc8b76-0d3a-4ceb-82b6-4317a8b93847
+OrderInList=344064
+Folder=/Базы для разработки и тестирования
+OrderInTree=2816
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.MobileTrade: Клиент для Android (File="D:\1C8\1Cv83\ABC.MobileTradeClient")]
+Connect=File="D:\1C8\1Cv83\ABC.MobileTradeClient";
+ID=a23b93ae-3fc6-429b-83ee-01a190dfbec1
+OrderInList=360448
+Folder=/Базы для разработки и тестирования
+OrderInTree=3072
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[ABC.MobileTrade: Сервер обработки запросов (File="D:\1C8\1Cv83\ABC.MobileTradeServer")]
+Connect=File="D:\1C8\1Cv83\ABC.MobileTradeServer";
+ID=3d32d008-c54e-47d9-bbb3-652960ca3bcf
+OrderInList=376832
+Folder=/Базы для разработки и тестирования
+OrderInTree=2133.33333333333
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[Мониторинг работы исполнителей (File="D:\1C8\1Cv83\МониторингРаботыИсполнителей")]
+Connect=File="D:\1C8\1Cv83\МониторингРаботыИсполнителей";
+ID=ad79255a-c6de-4486-8985-dff1bc95feec
+OrderInList=393216
+Folder=/Базы для разработки и тестирования
+OrderInTree=3328
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[Мониторинг работы исполнителей: Клиент для Android (File="D:\1C8\1Cv83\МониторингРаботыИсполнителейКлиент")]
+Connect=File="D:\1C8\1Cv83\МониторингРаботыИсполнителейКлиент";
+ID=da34afb1-307b-4fd2-8801-31ce847e01a5
+OrderInList=409600
+Folder=/Базы для разработки и тестирования
+OrderInTree=3584
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[1С.ABC Картотека договоров (File="D:\1C8\1Cv83\ABC.КартотекаДоговоров")]
+Connect=File="D:\1C8\1Cv83\ABC.КартотекаДоговоров";
+ID=e6443f1f-1610-4952-a29e-e89ade43a107
+OrderInList=425984
+Folder=/Базы для разработки и тестирования
+OrderInTree=3840
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[Библиотека стандартных подсистем, редакция 3.1 (File="D:\1C8\1Cv83\SSL")]
+Connect=File="D:\1C8\1Cv83\SSL";
+ID=f4dcb6d1-9d8c-44f5-a7e4-343db2067806
+OrderInList=442368
+Folder=/Демонстрационные базы
+OrderInTree=16640
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+DisableLocalSpeechToText=0
+[1C.ABC Моё предприятие: Фирма ABC Плюс (Srvr="FS3";Ref="MyEnterprisePlus")]
+Connect=Srvr="FS3";Ref="MyEnterprisePlus";
+ID=5dac8706-cc4f-4beb-9a48-cae47462c14f
+OrderInList=65536
+Folder=/Рабочие базы/1C.ABC Моё предприятие
+OrderInTree=32768
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+StartupErrorHelpText=Нет
+DisableLocalSpeechToText=0

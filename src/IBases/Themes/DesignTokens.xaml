@@ -1,0 +1,230 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- ── Colors ─────────────────────────────────────────── -->
+  <Color x:Key="BgColor">#FFF3F3F3</Color>
+  <Color x:Key="SurfaceColor">#FFFFFFFF</Color>
+  <Color x:Key="SurfaceAltColor">#FFF8F8F8</Color>
+  <Color x:Key="BorderColor">#FFC4C4C4</Color>
+  <Color x:Key="TextColor">#FF1E1E1E</Color>
+  <Color x:Key="MutedColor">#FF6B6B6B</Color>
+  <Color x:Key="PlaceholderColor">#FF9A9A9A</Color>
+  <Color x:Key="DisabledTextColor">#FFA0A0A0</Color>
+  <!-- Lighter than BorderColor — disabled field chrome must not look heavier than enabled. -->
+  <Color x:Key="DisabledBorderColor">#FFE0E0E0</Color>
+  <!-- Stock yellow accent (1cestart) -->
+  <Color x:Key="AccentColor">#FFFACC1F</Color>
+  <Color x:Key="AccentSoftColor">#FFFDE68F</Color>
+  <Color x:Key="AccentHoverColor">#FFE5B512</Color>
+  <Color x:Key="AccentPressedColor">#FFD4A017</Color>
+  <Color x:Key="AccentDisabledColor">#FFF5E6A3</Color>
+  <Color x:Key="SelectionBorderColor">#FFFACC1F</Color>
+  <Color x:Key="SelectionFillColor">#FFFDE68F</Color>
+  <Color x:Key="DividerColor">#FFEBEBEB</Color>
+  <Color x:Key="ScrollThumbColor">#FFC8C8C8</Color>
+  <Color x:Key="ScrollTrackColor">#FFF8F8F8</Color>
+  <Color x:Key="ShadowColor">#FF000000</Color>
+  <Color x:Key="DangerColor">#FFB91C1C</Color>
+  <Color x:Key="TransparentColor">#00000000</Color>
+
+  <!-- ── Brushes ────────────────────────────────────────── -->
+  <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}"/>
+  <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAltColor}"/>
+  <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}"/>
+  <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}"/>
+  <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}"/>
+  <SolidColorBrush x:Key="PlaceholderBrush" Color="{StaticResource PlaceholderColor}"/>
+  <SolidColorBrush x:Key="DisabledTextBrush" Color="{StaticResource DisabledTextColor}"/>
+  <SolidColorBrush x:Key="DisabledBorderBrush" Color="{StaticResource DisabledBorderColor}"/>
+  <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource AccentSoftColor}"/>
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}"/>
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentPressedColor}"/>
+  <SolidColorBrush x:Key="AccentDisabledBrush" Color="{StaticResource AccentDisabledColor}"/>
+  <SolidColorBrush x:Key="SelectionBorderBrush" Color="{StaticResource SelectionBorderColor}"/>
+  <SolidColorBrush x:Key="SelectionFillBrush" Color="{StaticResource SelectionFillColor}"/>
+  <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource DividerColor}"/>
+  <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource TextColor}"/>
+  <SolidColorBrush x:Key="ScrollThumbBrush" Color="{StaticResource ScrollThumbColor}"/>
+  <SolidColorBrush x:Key="ScrollTrackBrush" Color="{StaticResource ScrollTrackColor}"/>
+  <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}"/>
+  <SolidColorBrush x:Key="TransparentBrush" Color="{StaticResource TransparentColor}"/>
+  <sys:Double x:Key="ScrollBarThickness">10</sys:Double>
+
+  <!-- ── Typography ─────────────────────────────────────── -->
+  <FontFamily x:Key="UiFont">Segoe UI</FontFamily>
+  <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
+  <sys:Double x:Key="FontSizeBody">13</sys:Double>
+  <sys:Double x:Key="FontSizeCaption">12</sys:Double>
+  <sys:Double x:Key="FontSizeSmall">11</sys:Double>
+  <sys:Double x:Key="FontSizeIcon">14</sys:Double>
+  <sys:Double x:Key="RowFolderIconSize">16</sys:Double>
+  <sys:Double x:Key="FontSizeIconSm">11</sys:Double>
+  <sys:Double x:Key="FontSizeGlyph">10</sys:Double>
+  <sys:Double x:Key="LineHeightBody">20</sys:Double>
+  <sys:Double x:Key="IconMutedOpacity">0.75</sys:Double>
+  <!-- Whole connect-option block (labels + fields) when parent IsEnabled=false. -->
+  <sys:Double x:Key="DisabledContentOpacity">0.45</sys:Double>
+
+  <!-- ── Spacing scale ──────────────────────────────────── -->
+  <sys:Double x:Key="SpaceXs">4</sys:Double>
+  <sys:Double x:Key="SpaceSm">8</sys:Double>
+  <sys:Double x:Key="SpaceMd">12</sys:Double>
+  <sys:Double x:Key="SpaceLg">20</sys:Double>
+  <sys:Double x:Key="SpaceXl">24</sys:Double>
+
+  <Thickness x:Key="ZeroThickness">0</Thickness>
+  <Thickness x:Key="BorderThicknessOne">1</Thickness>
+  <Thickness x:Key="DividerBorderTop">0,1,0,0</Thickness>
+  <Thickness x:Key="DividerBorderBottom">0,0,0,1</Thickness>
+  <Thickness x:Key="WindowPadding">12</Thickness>
+  <Thickness x:Key="DialogPadding">12</Thickness>
+  <Thickness x:Key="ButtonPadding">12,8</Thickness>
+  <Thickness x:Key="PrimaryButtonPadding">12,0</Thickness>
+  <Thickness x:Key="MenuItemPadding">10,7</Thickness>
+  <Thickness x:Key="MenuPadding">4</Thickness>
+  <Thickness x:Key="MenuPopupShadowPadding">0,0,10,10</Thickness>
+  <Thickness x:Key="FindBarPadding">8,6</Thickness>
+  <Thickness x:Key="FindStatusMargin">4,0,2,0</Thickness>
+  <Thickness x:Key="FindCloseMargin">0,0,4,0</Thickness>
+  <Thickness x:Key="ListPadding">4</Thickness>
+  <Thickness x:Key="RowPadding">8,5</Thickness>
+  <Thickness x:Key="RowOuterMargin">2,1</Thickness>
+  <Thickness x:Key="RowTextMargin">4,0,8,0</Thickness>
+  <Thickness x:Key="RowCommentMargin">0,1,0,0</Thickness>
+  <Thickness x:Key="RowFavoriteMargin">0,0,6,0</Thickness>
+  <Thickness x:Key="ButtonGapMargin">0,0,0,8</Thickness>
+  <Thickness x:Key="ButtonGroupGapMargin">0,0,0,24</Thickness>
+  <Thickness x:Key="LinkGapMargin">0,0,0,20</Thickness>
+  <Thickness x:Key="SideLinkMargin">12,0,0,0</Thickness>
+  <!-- Extra vertical gap between stacked side-column links (About under Follow link). -->
+  <Thickness x:Key="SideLinkStackMargin">12,10,0,0</Thickness>
+  <Thickness x:Key="StatusMetaMargin">12,0,0,0</Thickness>
+  <Thickness x:Key="StatusBarPadding">10,8</Thickness>
+  <!-- ── Dialog form spacing contract (do not invent parallel margins) ──
+       FormSectionTitleMargin  — under section title → next child
+       SectionHintMargin       — under SectionHintStyle → first field/row
+       FormLabelMargin         — under field label → control
+       FormFieldGapMargin      — AFTER a field/block → next sibling (never “after hint”)
+       RadioHintMargin         — under title inside a radio Content (tight)
+       RadioNestedMargin       — connect-kind fields under a radio
+       RadioNestedPickerMargin — only Add-wizard template TreeView block
+  -->
+  <Thickness x:Key="FormLabelMargin">0,0,0,6</Thickness>
+  <Thickness x:Key="FormFieldGapMargin">0,0,0,12</Thickness>
+  <Thickness x:Key="DialogButtonGapMargin">0,0,8,0</Thickness>
+  <Thickness x:Key="DialogFooterMargin">0,16,0,0</Thickness>
+  <Thickness x:Key="DialogBodyMargin">0,0,0,16</Thickness>
+  <Thickness x:Key="DialogIconGapMargin">12,0,0,0</Thickness>
+  <Thickness x:Key="MenuItemHeaderMargin">4,0,12,0</Thickness>
+  <Thickness x:Key="MenuItemGestureMargin">8,0,0,0</Thickness>
+  <Thickness x:Key="MenuItemSubArrowMargin">8,0,0,0</Thickness>
+  <Thickness x:Key="ScrollThumbMargin">2</Thickness>
+  <Thickness x:Key="ComboBoxItemPadding">8,5</Thickness>
+  <Thickness x:Key="FindBoxPadding">4,3,4,3</Thickness>
+  <Thickness x:Key="FormFieldPadding">4,3,4,3</Thickness>
+  <!-- Locked: in-field placeholder nudge (WPF content host offset). Do not change without design review. -->
+  <Thickness x:Key="TextBoxContentNudge">5,0,0,0</Thickness>
+  <Thickness x:Key="ButtonIconMargin">0,0,8,0</Thickness>
+  <Thickness x:Key="MenuSeparatorMargin">6,4</Thickness>
+  <sys:Double x:Key="MenuSubmenuHorizontalOffset">2</sys:Double>
+  <sys:Double x:Key="MenuSubmenuVerticalOffset">-4</sys:Double>
+
+  <!-- ── Layout sizes ───────────────────────────────────── -->
+  <sys:Double x:Key="MainWindowWidth">920</sys:Double>
+  <sys:Double x:Key="MainWindowHeight">620</sys:Double>
+  <sys:Double x:Key="MainWindowMinWidth">720</sys:Double>
+  <sys:Double x:Key="MainWindowMinHeight">460</sys:Double>
+  <sys:Double x:Key="ConfirmWindowWidth">420</sys:Double>
+  <sys:Double x:Key="AboutWindowWidth">580</sys:Double>
+  <sys:Double x:Key="AboutLogoSize">48</sys:Double>
+  <sys:Double x:Key="FollowLinkWindowWidth">560</sys:Double>
+  <sys:Double x:Key="LaunchWithParamsWindowWidth">560</sys:Double>
+  <sys:Double x:Key="MaintenanceWindowWidth">600</sys:Double>
+  <sys:Double x:Key="CacheSizeBarHeight">8</sys:Double>
+  <CornerRadius x:Key="CornerCacheSizeBar">4</CornerRadius>
+  <sys:Double x:Key="EditGroupWindowWidth">560</sys:Double>
+  <sys:Double x:Key="EditGroupWindowMinHeight">160</sys:Double>
+  <sys:Double x:Key="EditBaseWindowWidth">560</sys:Double>
+  <sys:Double x:Key="EditBaseWindowMinWidth">520</sys:Double>
+  <sys:Double x:Key="EditBaseWindowMinHeight">480</sys:Double>
+  <sys:Double x:Key="SettingsWindowWidth">480</sys:Double>
+  <sys:Double x:Key="SettingsListEditorWindowWidth">560</sys:Double>
+  <sys:Double x:Key="SettingsListEditorListHeight">280</sys:Double>
+  <sys:Double x:Key="SettingsIconButtonSize">32</sys:Double>
+  <Thickness x:Key="SettingsToolbarMargin">0,0,0,8</Thickness>
+  <Thickness x:Key="SettingsToolbarButtonGapMargin">0,0,6,0</Thickness>
+  <Thickness x:Key="SettingsNavButtonMargin">0,0,0,8</Thickness>
+  <sys:Double x:Key="SettingsVersionEditWindowWidth">420</sys:Double>
+  <sys:Double x:Key="TemplatePickerHeight">200</sys:Double>
+  <!-- Shared square affordance: browse «…» and combo chevron (= FindFieldMinHeight). -->
+  <sys:Double x:Key="FieldAffordanceWidth">32</sys:Double>
+  <Thickness x:Key="BrowseFieldButtonMargin">0</Thickness>
+  <Thickness x:Key="FieldAffordanceBorder">1,0,0,0</Thickness>
+  <Thickness x:Key="RadioOptionMargin">0,0,0,6</Thickness>
+  <Thickness x:Key="RadioHintMargin">0,2,0,0</Thickness>
+  <Thickness x:Key="SectionHintMargin">0,2,0,16</Thickness>
+  <sys:Double x:Key="CheckBoxMarkSize">14</sys:Double>
+  <sys:Double x:Key="RadioDotSize">6</sys:Double>
+  <Thickness x:Key="CheckBoxMarkMargin">0,0,8,0</Thickness>
+  <Thickness x:Key="CheckMarkInnerMargin">2</Thickness>
+  <CornerRadius x:Key="CornerCheckBox">2</CornerRadius>
+  <CornerRadius x:Key="CornerRadio">7</CornerRadius>
+  <Thickness x:Key="RadioNestedMargin">22,0,0,8</Thickness>
+  <Thickness x:Key="RadioNestedPickerMargin">22,8,0,8</Thickness>
+  <Thickness x:Key="SectionTitleMargin">0,12,0,4</Thickness>
+  <Thickness x:Key="FormSectionPadding">10</Thickness>
+  <Thickness x:Key="FormSectionMargin">0,0,0,12</Thickness>
+  <Thickness x:Key="FormSectionTitleMargin">0,0,0,12</Thickness>
+  <sys:Double x:Key="MenuShadowOpacity">0.18</sys:Double>
+  <sys:Double x:Key="MenuShadowBlurRadius">14</sys:Double>
+  <sys:Double x:Key="MenuShadowDepth">2</sys:Double>
+  <sys:Double x:Key="ButtonHeightPrimary">40</sys:Double>
+  <sys:Double x:Key="ButtonHeightSecondary">34</sys:Double>
+  <sys:Double x:Key="DialogButtonMinWidth">96</sys:Double>
+  <sys:Double x:Key="MenuItemMinWidth">200</sys:Double>
+  <!-- Outer field height: LineHeightBody(20) + FormFieldPadding(3+3) + border(1+1) + slack. -->
+  <sys:Double x:Key="FindFieldMinHeight">32</sys:Double>
+  <sys:Double x:Key="FindCloseWidth">24</sys:Double>
+  <sys:Double x:Key="FindCloseHeight">22</sys:Double>
+  <sys:Double x:Key="ButtonIconWidth">16</sys:Double>
+  <sys:Double x:Key="RowExpandHitWidth">16</sys:Double>
+  <sys:Double x:Key="RowExpandHitHeight">20</sys:Double>
+  <sys:Double x:Key="TreeIndent">18</sys:Double>
+  <sys:Double x:Key="RowMinHeight">30</sys:Double>
+  <sys:Double x:Key="DialogIconSize">32</sys:Double>
+  <!-- Comment box: exactly 2 body lines + FormFieldPadding(3+3) + border(1+1). -->
+  <sys:Double x:Key="FormCommentHeight">48</sys:Double>
+  <sys:Double x:Key="SeparatorThickness">1</sys:Double>
+  <CornerRadius x:Key="CornerButton">6</CornerRadius>
+  <CornerRadius x:Key="CornerRow">4</CornerRadius>
+  <CornerRadius x:Key="CornerFindClose">3</CornerRadius>
+  <CornerRadius x:Key="CornerScrollThumb">4</CornerRadius>
+  <CornerRadius x:Key="CornerZero">0</CornerRadius>
+
+  <!-- GridLength variants (Column/RowDefinition cannot take Double) -->
+  <GridLength x:Key="SideColumnGridWidth">168</GridLength>
+  <GridLength x:Key="ColumnGapGridWidth">12</GridLength>
+  <GridLength x:Key="RowExpandColumnGridWidth">18</GridLength>
+  <GridLength x:Key="RowIconColumnGridWidth">22</GridLength>
+  <GridLength x:Key="MenuIconColumnGridWidth">22</GridLength>
+  <GridLength x:Key="ComboChevronColumnGridWidth">32</GridLength>
+  <GridLength x:Key="StarGridWidth">*</GridLength>
+  <GridLength x:Key="ZeroStarGridWidth">0*</GridLength>
+  <GridLength x:Key="OneStarGridWidth">1*</GridLength>
+  <GridLength x:Key="AutoGridWidth">Auto</GridLength>
+  <GridLength x:Key="StarGridHeight">*</GridLength>
+  <GridLength x:Key="AutoGridHeight">Auto</GridLength>
+
+  <!-- Soft popover shadow for context / drop menus -->
+  <DropShadowEffect x:Key="MenuDropShadow"
+                    BlurRadius="{StaticResource MenuShadowBlurRadius}"
+                    ShadowDepth="{StaticResource MenuShadowDepth}"
+                    Direction="270"
+                    Opacity="{StaticResource MenuShadowOpacity}"
+                    Color="{StaticResource ShadowColor}"
+                    RenderingBias="Quality"/>
+
+</ResourceDictionary>

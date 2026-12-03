@@ -1,0 +1,33 @@
+[Рабочие базы]
+ID=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+OrderInList=-1
+Folder=/
+OrderInTree=100
+External=0
+[Подгруппа]
+ID=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb
+OrderInList=-1
+Folder=/Рабочие базы
+OrderInTree=200
+External=0
+[Демо база]
+Connect=File="D:\Bases\Demo";
+ID=cccccccc-cccc-cccc-cccc-cccccccccccc
+OrderInList=1000
+Folder=/Рабочие базы/Подгруппа
+OrderInTree=300
+External=0
+ClientConnectionSpeed=Normal
+App=Auto
+WA=1
+Version=8.3
+CustomOpaque=keep-me
+[Внешняя база (Srvr="SRV";Ref="Ext")]
+Connect=Srvr="SRV";Ref="Ext";
+ID=dddddddd-dddd-dddd-dddd-dddddddddddd
+OrderInList=2000
+Folder=/Рабочие базы
+OrderInTree=400
+External=1
+App=ThinClient
+Version=8.3

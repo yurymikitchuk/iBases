@@ -1,0 +1,111 @@
+<Window x:Class="IBases.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource AppWindowStyle}"
+        Title="Настройка диалога запуска"
+        Width="{StaticResource SettingsWindowWidth}"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        TextOptions.TextFormattingMode="Display"
+        Loaded="OnLoaded">
+
+  <Grid Margin="{StaticResource DialogPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="{StaticResource StarGridHeight}"/>
+      <RowDefinition Height="{StaticResource AutoGridHeight}"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="{StaticResource DialogBodyMargin}">
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Список информационных баз"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <CheckBox x:Name="DisplayAsTreeCheck"
+                    Content="Отображать в виде дерева"
+                    Style="{StaticResource AppCheckBoxStyle}"/>
+          <CheckBox x:Name="SortByNameCheck"
+                    Content="Сортировать по наименованию"
+                    Style="{StaticResource AppCheckBoxStyle}"
+                    Margin="{StaticResource ZeroThickness}"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Вид"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <CheckBox x:Name="ShowConfiguratorCheck"
+                    Content="Кнопка «Конфигуратор»"
+                    Style="{StaticResource AppCheckBoxStyle}"/>
+          <CheckBox x:Name="AllowEditListCheck"
+                    Content="Кнопки «Добавить», «Изменить» и «Удалить»"
+                    Style="{StaticResource AppCheckBoxStyle}"/>
+          <CheckBox x:Name="ShowAboutCheck"
+                    Content="Ссылка «О программе»"
+                    Style="{StaticResource AppCheckBoxStyle}"/>
+          <CheckBox x:Name="ShowStatusBarCheck"
+                    Content="Строка состояния"
+                    Style="{StaticResource AppCheckBoxStyle}"
+                    Margin="{StaticResource ZeroThickness}"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionStyle}">
+        <StackPanel>
+          <TextBlock Text="Каталоги и списки"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <Button Style="{StaticResource SettingsNavButtonStyle}"
+                  Click="OnTemplatesClick">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE8B7;" Style="{StaticResource ButtonIconStyle}"/>
+              <TextBlock Text="Каталоги шаблонов..." VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource SettingsNavButtonStyle}"
+                  Click="OnCommonBasesClick">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE8A5;" Style="{StaticResource ButtonIconStyle}"/>
+              <TextBlock Text="Списки общих информационных баз..." VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource SettingsNavButtonStyle}"
+                  Margin="{StaticResource ZeroThickness}"
+                  Click="OnVersionsClick">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE950;" Style="{StaticResource ButtonIconStyle}"/>
+              <TextBlock Text="Используемые версии..." VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource FormSectionLastStyle}">
+        <StackPanel>
+          <TextBlock Text="Лицензирование"
+                     Style="{StaticResource FormSectionTitleStyle}"/>
+          <CheckBox x:Name="UseHwLicensesCheck"
+                    Content="Использовать аппаратную лицензию (ключ защиты)"
+                    Style="{StaticResource AppCheckBoxStyle}"
+                    Margin="{StaticResource ZeroThickness}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="{StaticResource DialogFooterMargin}">
+      <Button Content="ОК"
+              Style="{StaticResource DialogPrimaryButtonStyle}"
+              Margin="{StaticResource DialogButtonGapMargin}"
+              IsDefault="True"
+              Click="OnOkClick"/>
+      <Button Content="Отмена"
+              Style="{StaticResource DialogSecondaryButtonStyle}"
+              IsCancel="True"
+              Click="OnCancelClick"/>
+    </StackPanel>
+  </Grid>
+</Window>
