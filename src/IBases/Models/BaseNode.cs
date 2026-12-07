@@ -32,6 +32,9 @@ public sealed class BaseNode : INotifyPropertyChanged
     /// <summary>App= from v8i (used when launch mode is Auto).</summary>
     public ClientAppMode AppMode { get; init; } = ClientAppMode.Auto;
 
+    /// <summary>DefaultApp= from v8i (Thin/Thick hint when App=Auto); null if absent.</summary>
+    public ClientAppMode? DefaultAppMode { get; init; }
+
     /// <summary>Version= from v8i (e.g. 8.3 or 8.3.26.1581).</summary>
     public string Version { get; init; } = "";
 
