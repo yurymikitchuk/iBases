@@ -99,7 +99,8 @@ public static class LaunchBuilder
         if (!ConnectInfo.TryParse(node.ConnectString, out var connect))
             return Fail(LaunchTarget.Enterprise, "Не удалось разобрать строку соединения (Connect).");
 
-        var mode = ResolveMode(requestedMode, node.AppMode);
+        var mode = ResolveMode(requestedMode, node.AppMode, node.DefaultAppMode);
+        var autoCheckMode = UseAppAutoCheckMode(requestedMode, node.AppMode);
         var oneShot = (oneShotAdditional ?? "").Trim();
 
         if (mode == ClientAppMode.WebClient)
@@ -143,6 +144,9 @@ public static class LaunchBuilder
             node.UseWebServerOsAuth,
             SavedUserStore.TryGetLastUser(node.Id),
             node.ListName);
+        // Stock: App=Auto → start DefaultApp (or thin) and let the client pick/restart via /AppAutoCheckMode.
+        if (autoCheckMode && !ContainsSwitch(args, "/AppAutoCheckMode"))
+            args += " /AppAutoCheckMode";
         return new LaunchPlan
         {
             Target = LaunchTarget.Enterprise,
@@ -223,14 +227,26 @@ public static class LaunchBuilder
         };
     }
 
-    public static ClientAppMode ResolveMode(ClientAppMode requested, ClientAppMode fromV8i)
+    /// <summary>
+    /// Menu override → App= → when both Auto, DefaultApp= (Thin/Thick) → else Thin (stock).
+    /// </summary>
+    public static ClientAppMode ResolveMode(
+        ClientAppMode requested,
+        ClientAppMode fromV8i,
+        ClientAppMode? defaultApp = null)
     {
         if (requested != ClientAppMode.Auto)
             return requested;
         if (fromV8i != ClientAppMode.Auto)
             return fromV8i;
+        if (defaultApp is ClientAppMode.ThinClient or ClientAppMode.ThickClient)
+            return defaultApp.Value;
         return ClientAppMode.ThinClient;
     }
+
+    /// <summary>Stock passes /AppAutoCheckMode only when App=Auto and launch request is Auto.</summary>
+    public static bool UseAppAutoCheckMode(ClientAppMode requested, ClientAppMode fromV8i)
+        => requested == ClientAppMode.Auto && fromV8i == ClientAppMode.Auto;
 
     public static bool ResolveLowSpeed(ClientConnectionSpeed fromV8i)
         => fromV8i == ClientConnectionSpeed.Low;

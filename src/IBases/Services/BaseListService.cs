@@ -239,6 +239,7 @@ public static class BaseListService
                 IsExternal = b.IsExternal,
                 IsFavorite = favoriteIds.Contains(id),
                 AppMode = b.AppMode,
+                DefaultAppMode = b.DefaultAppMode,
                 Version = b.Version,
                 AppArchField = b.AppArchField,
                 Folder = NormalizePath(b.Folder),
