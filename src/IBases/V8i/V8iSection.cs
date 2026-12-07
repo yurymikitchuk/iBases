@@ -82,6 +82,12 @@ public sealed class V8iSection
 
     public ClientAppMode AppMode => ParseApp(Get("App"));
 
+    /// <summary>
+    /// DefaultApp= remembered by stock when App=Auto + /AppAutoCheckMode.
+    /// Only ThinClient / ThickClient; null if absent or unknown.
+    /// </summary>
+    public ClientAppMode? DefaultAppMode => ParseDefaultApp(Get("DefaultApp"));
+
     public ClientConnectionSpeed ConnectionSpeed => ParseConnectionSpeed(Get("ClientConnectionSpeed"));
 
     /// <summary>Stock DisableLocalSpeechToText= (null if key absent).</summary>
@@ -102,6 +108,14 @@ public sealed class V8iSection
         "ThickClient" => ClientAppMode.ThickClient,
         "WebClient" => ClientAppMode.WebClient,
         _ => ClientAppMode.Auto
+    };
+
+    /// <summary>Stock DefaultApp= is only ThinClient / ThickClient.</summary>
+    public static ClientAppMode? ParseDefaultApp(string? value) => (value ?? "").Trim() switch
+    {
+        "ThinClient" => ClientAppMode.ThinClient,
+        "ThickClient" => ClientAppMode.ThickClient,
+        _ => null
     };
 
     public static string FormatApp(ClientAppMode mode) => mode switch
