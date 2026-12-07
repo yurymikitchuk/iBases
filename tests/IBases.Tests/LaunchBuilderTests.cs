@@ -139,18 +139,23 @@ public class LaunchBuilderTests
     }
 
     [Fact]
-    public void ResolveMode_menu_override_wins_else_v8i_else_thin()
+    public void ResolveMode_menu_override_wins_else_v8i_else_default_app_else_thin()
     {
         Assert.Equal(ClientAppMode.ThickClient,
             LaunchBuilder.ResolveMode(ClientAppMode.ThickClient, ClientAppMode.ThinClient));
         Assert.Equal(ClientAppMode.WebClient,
             LaunchBuilder.ResolveMode(ClientAppMode.Auto, ClientAppMode.WebClient));
+        Assert.Equal(ClientAppMode.ThickClient,
+            LaunchBuilder.ResolveMode(ClientAppMode.Auto, ClientAppMode.Auto, ClientAppMode.ThickClient));
         Assert.Equal(ClientAppMode.ThinClient,
             LaunchBuilder.ResolveMode(ClientAppMode.Auto, ClientAppMode.Auto));
+        Assert.True(LaunchBuilder.UseAppAutoCheckMode(ClientAppMode.Auto, ClientAppMode.Auto));
+        Assert.False(LaunchBuilder.UseAppAutoCheckMode(ClientAppMode.ThickClient, ClientAppMode.Auto));
+        Assert.False(LaunchBuilder.UseAppAutoCheckMode(ClientAppMode.Auto, ClientAppMode.ThinClient));
     }
 
     [Fact]
-    public void BuildEnterprise_uses_thin_exe_for_auto()
+    public void BuildEnterprise_auto_uses_thin_and_AppAutoCheckMode()
     {
         var prefs = new UiPrefs();
         var node = new BaseNode
@@ -168,6 +173,49 @@ public class LaunchBuilderTests
         Assert.False(plan.IsWebBrowser);
         Assert.Contains("1cv8c.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith("ENTERPRISE /F", plan.Arguments);
+        Assert.Contains("/AppAutoCheckMode", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BuildEnterprise_auto_uses_DefaultApp_thick_with_AppAutoCheckMode()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3",
+            AppMode = ClientAppMode.Auto,
+            DefaultAppMode = ClientAppMode.ThickClient
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.Auto, prefs);
+        Assert.True(plan.Ok, plan.Error);
+        Assert.Contains("1cv8.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("1cv8c.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/AppAutoCheckMode", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BuildEnterprise_explicit_mode_skips_AppAutoCheckMode()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3",
+            AppMode = ClientAppMode.Auto
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.ThinClient, prefs);
+        Assert.True(plan.Ok, plan.Error);
+        Assert.Contains("1cv8c.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("/AppAutoCheckMode", plan.Arguments, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
