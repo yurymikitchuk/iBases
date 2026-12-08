@@ -168,12 +168,14 @@ public class LaunchBuilderTests
             AppMode = ClientAppMode.Auto
         };
 
-        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.Auto, prefs);
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.Auto, prefs, new StartCfg());
         Assert.True(plan.Ok, plan.Error);
         Assert.False(plan.IsWebBrowser);
         Assert.Contains("1cv8c.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith("ENTERPRISE /F", plan.Arguments);
         Assert.Contains("/AppAutoCheckMode", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/UseHwLicenses-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/AppAutoCheckVersion+", plan.Arguments, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -219,6 +221,38 @@ public class LaunchBuilderTests
     }
 
     [Fact]
+    public void AppendCommonClientSwitches_hw_and_version_rules()
+    {
+        Assert.Equal("/UseHwLicenses-", LaunchBuilder.ResolveUseHwLicensesSwitch(null));
+        Assert.Equal("/UseHwLicenses-", LaunchBuilder.ResolveUseHwLicensesSwitch(false));
+        Assert.Equal("/UseHwLicenses+", LaunchBuilder.ResolveUseHwLicensesSwitch(true));
+
+        Assert.True(LaunchBuilder.IsFullPlatformVersion("8.3.26.1581"));
+        Assert.False(LaunchBuilder.IsFullPlatformVersion("8.3"));
+        Assert.False(LaunchBuilder.IsFullPlatformVersion(""));
+
+        Assert.True(LaunchBuilder.UseAppAutoCheckVersion("8.3"));
+        Assert.True(LaunchBuilder.UseAppAutoCheckVersion(""));
+        Assert.False(LaunchBuilder.UseAppAutoCheckVersion("8.3.26.1581"));
+
+        var cfg = new StartCfg();
+        cfg.DefaultVersions.Add(new DefaultVersionRule { From = "8.3", To = "8.3.26.1581" });
+        Assert.False(LaunchBuilder.UseAppAutoCheckVersion("8.3", cfg));
+
+        cfg.UseHwLicenses = true;
+        var withHw = LaunchBuilder.AppendCommonClientSwitches("ENTERPRISE /F\"D:\\x\"", null, "8.3", cfg);
+        Assert.Contains("/UseHwLicenses+", withHw, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/AppAutoCheckVersion-", withHw, StringComparison.OrdinalIgnoreCase);
+
+        var keepAdditional = LaunchBuilder.AppendCommonClientSwitches(
+            "ENTERPRISE /UseHwLicenses+",
+            "/AppAutoCheckVersion-",
+            "",
+            null);
+        Assert.Equal("ENTERPRISE /UseHwLicenses+", keepAdditional);
+    }
+
+    [Fact]
     public void BuildDesigner_uses_thick_exe()
     {
         var prefs = new UiPrefs();
@@ -231,10 +265,40 @@ public class LaunchBuilderTests
             Version = "8.3"
         };
 
-        var plan = LaunchBuilder.BuildDesigner(node, prefs);
+        var plan = LaunchBuilder.BuildDesigner(node, prefs, new StartCfg());
         Assert.True(plan.Ok, plan.Error);
         Assert.Contains("1cv8.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith("DESIGNER /F", plan.Arguments);
+        Assert.Contains("/UseHwLicenses-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/AppAutoCheckVersion+", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BuildEnterprise_full_version_disables_AppAutoCheckVersion()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3.26.1581",
+            AppMode = ClientAppMode.ThinClient
+        };
+        var cfg = new StartCfg { UseHwLicenses = false };
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.ThinClient, prefs, cfg);
+        if (!plan.Ok)
+        {
+            // Full build may be absent on the machine — still assert switch helpers via Append.
+            var args = LaunchBuilder.AppendCommonClientSwitches("ENTERPRISE", null, "8.3.26.1581", cfg);
+            Assert.Contains("/AppAutoCheckVersion-", args, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("/UseHwLicenses-", args, StringComparison.OrdinalIgnoreCase);
+            return;
+        }
+
+        Assert.Contains("/AppAutoCheckVersion-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/UseHwLicenses-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
