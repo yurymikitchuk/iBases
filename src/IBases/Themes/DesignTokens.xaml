@@ -190,8 +190,8 @@
   <sys:Double x:Key="FindCloseWidth">24</sys:Double>
   <sys:Double x:Key="FindCloseHeight">22</sys:Double>
   <sys:Double x:Key="ButtonIconWidth">16</sys:Double>
-  <sys:Double x:Key="RowExpandHitWidth">16</sys:Double>
-  <sys:Double x:Key="RowExpandHitHeight">20</sys:Double>
+  <sys:Double x:Key="RowExpandHitWidth">28</sys:Double>
+  <sys:Double x:Key="RowExpandHitHeight">24</sys:Double>
   <sys:Double x:Key="TreeIndent">18</sys:Double>
   <sys:Double x:Key="RowMinHeight">30</sys:Double>
   <sys:Double x:Key="DialogIconSize">32</sys:Double>
@@ -207,7 +207,7 @@
   <!-- GridLength variants (Column/RowDefinition cannot take Double) -->
   <GridLength x:Key="SideColumnGridWidth">168</GridLength>
   <GridLength x:Key="ColumnGapGridWidth">12</GridLength>
-  <GridLength x:Key="RowExpandColumnGridWidth">18</GridLength>
+  <GridLength x:Key="RowExpandColumnGridWidth">30</GridLength>
   <GridLength x:Key="RowIconColumnGridWidth">22</GridLength>
   <GridLength x:Key="MenuIconColumnGridWidth">22</GridLength>
   <GridLength x:Key="ComboChevronColumnGridWidth">32</GridLength>
