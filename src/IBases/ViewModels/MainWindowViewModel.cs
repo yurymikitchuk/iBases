@@ -28,6 +28,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private bool _canMaintain;
     private bool _canEdit;
     private bool _canDelete;
+    private bool _isLaunching;
     private string _statusConnect = "";
     private string _statusMeta = "";
     private string _statusToolTip = "";
@@ -177,8 +178,44 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         private set { if (_statusToolTip != value) { _statusToolTip = value; OnPropertyChanged(); } }
     }
 
+    /// <summary>True while client process is starting (WaitForInputIdle).</summary>
+    public bool IsLaunching
+    {
+        get => _isLaunching;
+        private set
+        {
+            if (_isLaunching == value) return;
+            _isLaunching = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(StatusBarVisible));
+            UpdateCommands();
+        }
+    }
+
+    /// <summary>Status bar stays visible during launch even if the user hid it.</summary>
+    public bool StatusBarVisible => _showStatusBar || _isLaunching;
+
+    public void BeginLaunch(string displayName)
+    {
+        var name = string.IsNullOrWhiteSpace(displayName) ? "информационной базы" : displayName.Trim();
+        IsLaunching = true;
+        StatusConnect = "Запуск: " + name + "…";
+        StatusMeta = "";
+        StatusToolTip = StatusConnect;
+    }
+
+    public void EndLaunch()
+    {
+        if (!IsLaunching) return;
+        IsLaunching = false;
+        UpdateStatusBar(Selected);
+    }
+
     private void UpdateStatusBar(BaseNode? node)
     {
+        if (_isLaunching)
+            return;
+
         if (node is null || node.IsRootHeader)
         {
             StatusConnect = "";
@@ -314,6 +351,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             if (_showStatusBar == value) return;
             _showStatusBar = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(StatusBarVisible));
         }
     }
 
@@ -388,7 +426,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     /// <summary>Manual order (sort-by-name off), list editable, and not filtering.</summary>
     public bool CanReorder =>
-        _allowEditInfoBaseList && _sortMode == ListSortMode.Manual && !IsFiltering;
+        !_isLaunching && _allowEditInfoBaseList && _sortMode == ListSortMode.Manual && !IsFiltering;
 
     public bool CanMoveUp => CanMoveSelected(-1);
     public bool CanMoveDown => CanMoveSelected(1);
@@ -456,11 +494,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private void UpdateCommands()
     {
         var n = Selected;
-        CanLaunch = n is { IsGroup: false };
-        CanMaintain = n is { IsGroup: false, IsRootHeader: false };
+        CanLaunch = !_isLaunching && n is { IsGroup: false };
+        CanMaintain = !_isLaunching && n is { IsGroup: false, IsRootHeader: false };
         // Stock: Изменить works for local bases and groups (rename).
-        CanEdit = _allowEditInfoBaseList && n is { IsExternal: false, IsRootHeader: false };
-        CanDelete = _allowEditInfoBaseList && n is not null && !n.IsRootHeader && !n.IsExternal;
+        CanEdit = !_isLaunching && _allowEditInfoBaseList && n is { IsExternal: false, IsRootHeader: false };
+        CanDelete = !_isLaunching && _allowEditInfoBaseList && n is not null && !n.IsRootHeader && !n.IsExternal;
         OnPropertyChanged(nameof(CanReorder));
         OnPropertyChanged(nameof(CanMoveUp));
         OnPropertyChanged(nameof(CanMoveDown));
