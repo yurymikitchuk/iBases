@@ -72,8 +72,13 @@
                   <Setter Property="Template">
                     <Setter.Value>
                       <ControlTemplate TargetType="Button">
-                        <TextBlock Text="{Binding IsExpanded, Converter={StaticResource ExpandGlyph}}"
-                                   Style="{StaticResource RowExpandGlyphStyle}"/>
+                        <!-- Transparent fill so clicks register beside the glyph, not only on the character. -->
+                        <Border Background="Transparent">
+                          <TextBlock Text="{Binding IsExpanded, Converter={StaticResource ExpandGlyph}}"
+                                     Style="{StaticResource RowExpandGlyphStyle}"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"/>
+                        </Border>
                       </ControlTemplate>
                     </Setter.Value>
                   </Setter>
@@ -168,7 +173,7 @@
                 BorderThickness="{StaticResource DividerBorderTop}"
                 Padding="{StaticResource StatusBarPadding}"
                 SnapsToDevicePixels="True"
-                Visibility="{Binding ShowStatusBar, Converter={StaticResource BoolToVis}}"
+                Visibility="{Binding StatusBarVisible, Converter={StaticResource BoolToVis}}"
                 ToolTip="{Binding StatusToolTip}">
           <Grid>
             <Grid.ColumnDefinitions>

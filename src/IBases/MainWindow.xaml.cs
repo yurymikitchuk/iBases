@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -182,6 +183,12 @@ public partial class MainWindow : Window
 
     private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (_vm.IsLaunching)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Escape)
         {
             // Find panel open → close it; otherwise stock-like exit.
@@ -396,7 +403,7 @@ public partial class MainWindow : Window
     }
 
     private bool CanDragNode(BaseNode node)
-        => _vm.AllowEditInfoBaseList && !node.IsRootHeader && !node.IsExternal;
+        => !_vm.IsLaunching && _vm.AllowEditInfoBaseList && !node.IsRootHeader && !node.IsExternal;
 
     private static bool TryGetDragSourceId(DragEventArgs e, out string id)
     {
@@ -570,22 +577,28 @@ public partial class MainWindow : Window
 
     private void LaunchEnterprise(ClientAppMode mode)
     {
+        if (_vm.IsLaunching)
+            return;
         if (_vm.Selected is not { IsGroup: false } node)
             return;
 
-        StartPlan(LaunchBuilder.BuildEnterprise(node, mode, _prefs), node);
+        _ = StartPlanAsync(LaunchBuilder.BuildEnterprise(node, mode, _prefs), node);
     }
 
     private void OnDesignerClick(object sender, RoutedEventArgs e)
     {
+        if (_vm.IsLaunching)
+            return;
         if (_vm.Selected is not { IsGroup: false } node)
             return;
 
-        StartPlan(LaunchBuilder.BuildDesigner(node, _prefs), node);
+        _ = StartPlanAsync(LaunchBuilder.BuildDesigner(node, _prefs), node);
     }
 
     private void OnLaunchWithParamsClick(object sender, RoutedEventArgs e)
     {
+        if (_vm.IsLaunching)
+            return;
         if (_vm.Selected is not { IsGroup: false, IsRootHeader: false } node)
             return;
 
@@ -593,12 +606,12 @@ public partial class MainWindow : Window
         if (oneShot is null)
             return;
 
-        StartPlan(
+        _ = StartPlanAsync(
             LaunchBuilder.BuildEnterprise(node, ClientAppMode.Auto, _prefs, oneShotAdditional: oneShot),
             node);
     }
 
-    private void StartPlan(LaunchPlan plan, BaseNode? launched = null)
+    private async Task StartPlanAsync(LaunchPlan plan, BaseNode? launched = null)
     {
         if (!plan.Ok)
         {
@@ -606,9 +619,16 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_vm.IsLaunching)
+            return;
+
+        var previousCursor = Cursor;
+        var handedOff = false;
+        _vm.BeginLaunch(launched?.Title ?? plan.Url ?? "");
+        Cursor = Cursors.Wait;
         try
         {
-            var handedOff = plan.Start();
+            handedOff = await plan.StartAsync().ConfigureAwait(true);
             if (!handedOff)
             {
                 AppMessageWindow.Show(this,
@@ -633,6 +653,15 @@ public partial class MainWindow : Window
             AppMessageWindow.Show(this,
                 "Не удалось запустить клиент 1С:\n" + ex.Message,
                 Title);
+        }
+        finally
+        {
+            // Window stays open only on failure / fast-exit — restore UI then.
+            if (!handedOff)
+            {
+                _vm.EndLaunch();
+                Cursor = previousCursor;
+            }
         }
     }
 
@@ -787,7 +816,7 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(link))
             return;
 
-        StartPlan(LaunchBuilder.BuildUrlNavigate(link, _prefs));
+        _ = StartPlanAsync(LaunchBuilder.BuildUrlNavigate(link, _prefs));
     }
 
     private void OnAboutClick(object sender, MouseButtonEventArgs e)
