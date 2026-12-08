@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using IBases.Models;
 
 namespace IBases.Services;
@@ -27,8 +28,9 @@ public sealed class LaunchPlan
     /// Starts the client. Waits until its UI message loop is ready (or timeout) —
     /// that is only "window appeared", not "infobase connected".
     /// Returns false if the process exited immediately (keep launcher open to fix settings).
+    /// WaitForInputIdle runs on a worker thread so the launcher UI can stay responsive.
     /// </summary>
-    public bool Start(int inputIdleTimeoutMs = 20_000)
+    public Task<bool> StartAsync(int inputIdleTimeoutMs = 20_000)
     {
         if (!Ok) throw new InvalidOperationException(Error);
 
@@ -41,7 +43,7 @@ public sealed class LaunchPlan
                 FileName = Url,
                 UseShellExecute = true
             });
-            return true;
+            return Task.FromResult(true);
         }
 
         if (string.IsNullOrWhiteSpace(ExecutablePath) || !File.Exists(ExecutablePath))
@@ -56,9 +58,12 @@ public sealed class LaunchPlan
         });
 
         if (process == null)
-            return false;
+            return Task.FromResult(false);
 
-        if (inputIdleTimeoutMs > 0)
+        if (inputIdleTimeoutMs <= 0)
+            return Task.FromResult(IsProcessAlive(process));
+
+        return Task.Run(() =>
         {
             try
             {
@@ -68,8 +73,13 @@ public sealed class LaunchPlan
             {
                 // No GUI message loop, or process already exited.
             }
-        }
 
+            return IsProcessAlive(process);
+        });
+    }
+
+    private static bool IsProcessAlive(Process process)
+    {
         // Fast-fail (bad exe args, immediate crash): keep launcher open.
         // Connection errors usually leave 1C running with a dialog — then we close like stock.
         try
@@ -120,6 +130,7 @@ public static class LaunchBuilder
             };
         }
 
+        cfg ??= StartCfgReader.Load();
         var useThin = mode == ClientAppMode.ThinClient;
         var arch = PlatformLocator.ResolveAppArch(node.AppArchField, node.AdditionalParameters);
         var platform = PlatformLocator.FindBest(node.Version, arch, prefs, cfg);
@@ -147,6 +158,7 @@ public static class LaunchBuilder
         // Stock: App=Auto → start DefaultApp (or thin) and let the client pick/restart via /AppAutoCheckMode.
         if (autoCheckMode && !ContainsSwitch(args, "/AppAutoCheckMode"))
             args += " /AppAutoCheckMode";
+        args = AppendCommonClientSwitches(args, additional, node.Version, cfg);
         return new LaunchPlan
         {
             Target = LaunchTarget.Enterprise,
@@ -170,6 +182,7 @@ public static class LaunchBuilder
         if (connect.Kind == ConnectInfo.ConnectKind.Web)
             return Fail(LaunchTarget.Designer, "Конфигуратор не запускается для веб-публикации (ws=).");
 
+        cfg ??= StartCfgReader.Load();
         var arch = PlatformLocator.ResolveAppArch(node.AppArchField, node.AdditionalParameters);
         var platform = PlatformLocator.FindBest(node.Version, arch, prefs, cfg);
         if (platform == null)
@@ -178,15 +191,17 @@ public static class LaunchBuilder
         if (!File.Exists(platform.ThickExePath))
             return Fail(LaunchTarget.Designer, $"Не найден 1cv8.exe:\n{platform.ThickExePath}");
 
+        var additional = ResolveAdditionalParameters(node);
         var args = BuildArgs(
             "DESIGNER",
             connect,
             lowSpeed: false,
-            ResolveAdditionalParameters(node),
+            additional,
             node.UseWindowsAuth,
             node.UseWebServerOsAuth,
             SavedUserStore.TryGetLastUser(node.Id),
             node.ListName);
+        args = AppendCommonClientSwitches(args, additional, node.Version, cfg);
         return new LaunchPlan
         {
             Target = LaunchTarget.Designer,
@@ -248,8 +263,75 @@ public static class LaunchBuilder
     public static bool UseAppAutoCheckMode(ClientAppMode requested, ClientAppMode fromV8i)
         => requested == ClientAppMode.Auto && fromV8i == ClientAppMode.Auto;
 
+    /// <summary>
+    /// Full platform build like 8.3.26.1581 — four numeric parts.
+    /// Prefixes (8.3 / 8.3.26) are not full.
+    /// </summary>
+    public static bool IsFullPlatformVersion(string? version)
+    {
+        var v = (version ?? "").Trim();
+        if (v.Length == 0) return false;
+        var parts = v.Split('.');
+        if (parts.Length != 4) return false;
+        foreach (var p in parts)
+        {
+            if (p.Length == 0 || !int.TryParse(p, out _))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Enable stock version auto-pick when Version= is empty/prefix and DefaultVersion
+    /// does not pin a full build (server may still require another release).
+    /// </summary>
+    public static bool UseAppAutoCheckVersion(string? versionFromIb, StartCfg? cfg = null)
+    {
+        var requested = (versionFromIb ?? "").Trim();
+        if (IsFullPlatformVersion(requested))
+            return false;
+
+        var mapped = cfg?.ResolveDefaultVersion(requested);
+        if (IsFullPlatformVersion(mapped))
+            return false;
+
+        return true;
+    }
+
+    /// <summary>
+    /// cfg UseHwLicenses=1 → +; =0 or absent → - (PRD fast path / no HASP hunt).
+    /// </summary>
+    public static string ResolveUseHwLicensesSwitch(bool? useHwLicenses)
+        => useHwLicenses == true ? "/UseHwLicenses+" : "/UseHwLicenses-";
+
     public static bool ResolveLowSpeed(ClientConnectionSpeed fromV8i)
         => fromV8i == ClientConnectionSpeed.Low;
+
+    /// <summary>
+    /// Appends /UseHwLicenses± and /AppAutoCheckVersion± unless already present
+    /// in the final args (e.g. from AdditionalParameters).
+    /// </summary>
+    public static string AppendCommonClientSwitches(
+        string args,
+        string? additionalParameters,
+        string? versionFromIb,
+        StartCfg? cfg)
+    {
+        var result = args ?? "";
+        var additional = additionalParameters ?? "";
+
+        if (!ContainsSwitch(result, "/UseHwLicenses") && !ContainsSwitch(additional, "/UseHwLicenses"))
+            result += " " + ResolveUseHwLicensesSwitch(cfg?.UseHwLicenses);
+
+        if (!ContainsSwitch(result, "/AppAutoCheckVersion") && !ContainsSwitch(additional, "/AppAutoCheckVersion"))
+        {
+            result += UseAppAutoCheckVersion(versionFromIb, cfg)
+                ? " /AppAutoCheckVersion+"
+                : " /AppAutoCheckVersion-";
+        }
+
+        return result;
+    }
 
     public static string BuildArgs(
         string mode,
@@ -316,7 +398,8 @@ public static class LaunchBuilder
     /// </summary>
     private static readonly string[] OneShotOverrideSwitches =
     [
-        "/N", "/P", "/UC", "/WA", "/WSA", "/C", "/O", "/Debug", "/AppArch", DisableLocalSpeechSwitch
+        "/N", "/P", "/UC", "/WA", "/WSA", "/C", "/O", "/Debug", "/AppArch",
+        "/UseHwLicenses", "/AppAutoCheckVersion", DisableLocalSpeechSwitch
     ];
 
     /// <summary>
