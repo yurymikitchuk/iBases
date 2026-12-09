@@ -48,6 +48,12 @@ dotnet build iBases.sln -c Release
 .\publish\pack-github.ps1 -Version 0.1.0
 ```
 
+## Infostart
+
+Статья: [iBases — альтернатива стандартному запуску информационных баз](https://infostart.ru/1c/tools/2867187/)
+
+[![Infostart](https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg)](https://infostart.ru/1c/tools/2867187/)
+
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
