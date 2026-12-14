@@ -15,6 +15,7 @@ public sealed class BaseNode : INotifyPropertyChanged
     private bool _isExpanded = true;
     private bool _isSelected;
     private bool _isFavorite;
+    private string? _iconKey;
 
     public required string Id { get; init; }
     public required string Title { get; init; }
@@ -89,6 +90,27 @@ public sealed class BaseNode : INotifyPropertyChanged
     }
 
     public bool ShowFavorite => IsFavorite && !IsGroup && !IsRootHeader;
+
+    /// <summary>
+    /// Prefs icon key for this info base (<see cref="Services.IbIconCatalog"/>).
+    /// Null/empty → default Database.png. Groups ignore this (Folder.png).
+    /// </summary>
+    public string? IconKey
+    {
+        get => _iconKey;
+        set
+        {
+            var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            if (string.Equals(_iconKey, normalized, StringComparison.Ordinal))
+                return;
+            _iconKey = normalized;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(RowIconSource));
+        }
+    }
+
+    /// <summary>Pack URI for the list-row Image (bases only).</summary>
+    public string RowIconSource => Services.IbIconCatalog.ResolvePackUri(_iconKey);
 
     public bool IsExpanded
     {

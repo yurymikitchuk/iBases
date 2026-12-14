@@ -13,6 +13,7 @@ public partial class EditBaseWindow : Window
 
     private readonly string _id;
     private readonly UiPrefs _prefs;
+    private string? _iconKey;
     private int _step; // 0 = location, 1 = launch
     private double _fittedHeight;
 
@@ -35,6 +36,20 @@ public partial class EditBaseWindow : Window
             LockFittedHeight();
             DialogWindow.CenterOnOwner(this);
         };
+    }
+
+    private void OnIconPickClick(object sender, RoutedEventArgs e)
+    {
+        if (!IconPickerWindow.TryPick(this, _iconKey, out var key))
+            return;
+        _iconKey = key;
+        RefreshIconPreview();
+    }
+
+    private void RefreshIconPreview()
+    {
+        IconPreview.Source = new System.Windows.Media.Imaging.BitmapImage(
+            new Uri(IbIconCatalog.ResolvePackUri(_iconKey), UriKind.Absolute));
     }
 
     private void FillCombos()
@@ -89,6 +104,8 @@ public partial class EditBaseWindow : Window
         NameBox.Text = node.Title;
         VersionBox.Text = node.Version;
         CommentBox.Text = node.Comment;
+        _iconKey = node.IconKey;
+        RefreshIconPreview();
 
         // Stock: DisableLocalSpeechToText=; legacy iBases: /DisableLocalSpeech in AdditionalParameters.
         var additional = node.AdditionalParameters ?? "";
@@ -363,6 +380,7 @@ public partial class EditBaseWindow : Window
                 comments.Remove(_id);
             else
                 comments[_id] = comment;
+            _prefs.SetBaseIconKey(_id, _iconKey);
             _prefs.Save();
 
             DialogResult = true;

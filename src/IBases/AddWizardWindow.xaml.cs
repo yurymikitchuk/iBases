@@ -30,6 +30,7 @@ public partial class AddWizardWindow : Window
     private bool _templatesLoaded;
     private bool _linkPickStep;
     private V8iSection? _linkSource;
+    private string? _iconKey;
 
     public string? CreatedId { get; private set; }
 
@@ -50,9 +51,24 @@ public partial class AddWizardWindow : Window
         KindFileRadio.IsChecked = true;
         UpdateConnectPanels();
         ApplyListModeRestrictions();
+        RefreshIconPreview();
         if (_linkEntryOnly)
             Title = "Добавление информационной базы из файла ссылки";
         ShowStep(0);
+    }
+
+    private void OnIconPickClick(object sender, RoutedEventArgs e)
+    {
+        if (!IconPickerWindow.TryPick(this, _iconKey, out var key))
+            return;
+        _iconKey = key;
+        RefreshIconPreview();
+    }
+
+    private void RefreshIconPreview()
+    {
+        IconPreview.Source = new System.Windows.Media.Imaging.BitmapImage(
+            new Uri(IbIconCatalog.ResolvePackUri(_iconKey), UriKind.Absolute));
     }
 
     /// <summary>
@@ -713,12 +729,13 @@ public partial class AddWizardWindow : Window
         }
 
         var comment = CommentBox.Text.Trim();
-        if (!string.IsNullOrEmpty(comment))
-        {
-            var comments = _prefs.Comments ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var comments = _prefs.Comments ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrEmpty(comment))
+            comments.Remove(id);
+        else
             comments[id] = comment;
-            _prefs.Save();
-        }
+        _prefs.SetBaseIconKey(id, _iconKey);
+        _prefs.Save();
 
         CreatedId = id;
         return true;

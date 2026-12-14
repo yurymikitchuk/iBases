@@ -304,8 +304,10 @@ public static class IbasesStore
             if (sections.Any(s => !NormalizeFolder(s.Folder).Equals(folder, StringComparison.OrdinalIgnoreCase)))
                 return false;
 
+            // External=1 (CommonInfoBases) is never rewritten in the local v8i. B4.
             var peerIds = doc.Sections
-                .Where(s => NormalizeFolder(s.Folder).Equals(folder, StringComparison.OrdinalIgnoreCase))
+                .Where(s => !s.IsExternal
+                            && NormalizeFolder(s.Folder).Equals(folder, StringComparison.OrdinalIgnoreCase))
                 .Select(s => s.Id)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (peerIds.Count != orderedIds.Count
@@ -317,11 +319,11 @@ public static class IbasesStore
         }
         else
         {
-            if (sections.Any(s => s.IsGroup))
+            if (sections.Any(s => s.IsGroup || s.IsExternal))
                 return false;
 
             var baseIds = doc.Sections
-                .Where(s => !s.IsGroup)
+                .Where(s => !s.IsGroup && !s.IsExternal)
                 .Select(s => s.Id)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (baseIds.Count != orderedIds.Count
@@ -508,6 +510,38 @@ public static class IbasesStore
     }
 
     /// <summary>
+    /// Loads local ibases.v8i once, repairs known corruptions, rewrites if needed.
+    /// Use on startup / reload so the UI tree does not parse the file a second time.
+    /// </summary>
+    public static V8iDocument LoadRepaired(string? path = null)
+        => LoadRepaired(path, out _);
+
+    /// <summary>
+    /// Same as <see cref="LoadRepaired(string?)"/>; <paramref name="rewritten"/> is true when the file was saved.
+    /// </summary>
+    public static V8iDocument LoadRepaired(string? path, out bool rewritten)
+    {
+        rewritten = false;
+        path ??= V8iDocument.DefaultLocalPath;
+        if (!File.Exists(path))
+            return new V8iDocument();
+
+        var bytes = File.ReadAllBytes(path);
+        var encoding = V8iParser.DetectEncoding(bytes);
+        var original = V8iParser.Decode(bytes, encoding);
+        var doc = V8iParser.Parse(original);
+        NormalizeDocument(doc);
+        SplitMergedSections(doc);
+        var repaired = V8iWriter.WriteToString(doc);
+        if (string.Equals(NormalizeNewlines(original), NormalizeNewlines(repaired), StringComparison.Ordinal))
+            return doc;
+
+        Save(doc, path);
+        rewritten = true;
+        return doc;
+    }
+
+    /// <summary>
     /// Repairs known corruptions (e.g. truncated "]" headers) and rewrites the file.
     /// </summary>
     public static bool TryRepair(string? path = null)
@@ -516,16 +550,8 @@ public static class IbasesStore
         if (!File.Exists(path))
             return false;
 
-        var original = File.ReadAllText(path);
-        var doc = Load(path);
-        NormalizeDocument(doc);
-        SplitMergedSections(doc);
-        var repaired = V8iWriter.WriteToString(doc);
-        if (string.Equals(NormalizeNewlines(original), NormalizeNewlines(repaired), StringComparison.Ordinal))
-            return false;
-
-        Save(doc, path);
-        return true;
+        LoadRepaired(path, out var rewritten);
+        return rewritten;
     }
 
     private static string NormalizeNewlines(string text)

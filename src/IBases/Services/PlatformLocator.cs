@@ -48,10 +48,24 @@ public static class PlatformLocator
 
         var roots = BuildRoots(cfg);
 
+        // PRD fast path: cached exe that still exists → skip install scan.
+        if (prefs.ClientBinCache is { Count: > 0 })
+        {
+            var cached = TryFromCache(prefs, target, arch);
+            if (cached != null)
+            {
+                Remember(prefs, cached);
+                return cached;
+            }
+        }
+
+        // One filesystem/PE pass; exact → prefix → arch-fallback filter in memory.
+        var installed = EnumerateInstalled(roots).ToList();
+
         // Exact mapped / full version first.
         if (!string.IsNullOrEmpty(target))
         {
-            var exact = EnumerateInstalled(roots)
+            var exact = installed
                 .Where(b => b.VersionFolder.Equals(target, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(b => ArchScore(b, arch))
                 .ThenByDescending(b => b.Is64Bit ? 0 : 1) // stable tie-break
@@ -65,7 +79,7 @@ public static class PlatformLocator
         }
 
         // Prefix search (Version=8.3 → highest 8.3.*), or empty → highest installed.
-        var candidates = EnumerateInstalled(roots)
+        var candidates = installed
             .Where(b => ArchAllows(b, arch))
             .Where(b => string.IsNullOrEmpty(target) || VersionMatches(b.VersionFolder, target))
             .ToList();
@@ -79,7 +93,7 @@ public static class PlatformLocator
 
         if (candidates.Count == 0)
         {
-            candidates = EnumerateInstalled(roots)
+            candidates = installed
                 .Where(b => string.IsNullOrEmpty(target) || VersionMatches(b.VersionFolder, target))
                 .ToList();
         }
@@ -88,10 +102,6 @@ public static class PlatformLocator
             .OrderByDescending(b => ParseVersion(b.VersionFolder))
             .ThenByDescending(b => ArchScore(b, arch))
             .FirstOrDefault();
-
-        // Cache hint (optional fast path on next launch).
-        if (best == null && prefs.ClientBinCache is { Count: > 0 })
-            best = TryFromCache(prefs, target, arch);
 
         if (best != null)
             Remember(prefs, best);
@@ -194,22 +204,43 @@ public static class PlatformLocator
     private static PlatformBin? TryFromCache(UiPrefs prefs, string target, AppArch arch)
     {
         if (prefs.ClientBinCache == null) return null;
+
+        PlatformBin? bestPrefix = null;
         foreach (var (key, path) in prefs.ClientBinCache)
         {
             var parts = key.Split('|');
             if (parts.Length < 3) continue;
             if (!File.Exists(path)) continue;
-            if (!string.IsNullOrEmpty(target) && !VersionMatches(parts[0], target)
-                && !parts[0].Equals(target, StringComparison.OrdinalIgnoreCase))
+
+            var version = parts[0];
+            if (!string.IsNullOrEmpty(target) && !VersionMatches(version, target))
                 continue;
 
             var binDir = Path.GetDirectoryName(path);
             if (string.IsNullOrEmpty(binDir)) continue;
-            var bin = TryCreateBin(parts[0], binDir);
-            if (bin != null && ArchAllows(bin, arch))
+            var bin = TryCreateBin(version, binDir);
+            if (bin == null || !ArchAllows(bin, arch))
+                continue;
+
+            // Exact version folder wins immediately.
+            if (!string.IsNullOrEmpty(target)
+                && version.Equals(target, StringComparison.OrdinalIgnoreCase))
                 return bin;
+
+            if (bestPrefix == null)
+            {
+                bestPrefix = bin;
+                continue;
+            }
+
+            var binVer = ParseVersion(bin.VersionFolder);
+            var bestVer = ParseVersion(bestPrefix.VersionFolder);
+            if (binVer > bestVer
+                || (binVer == bestVer && ArchScore(bin, arch) > ArchScore(bestPrefix, arch)))
+                bestPrefix = bin;
         }
-        return null;
+
+        return bestPrefix;
     }
 
     private static bool ArchAllows(PlatformBin bin, AppArch arch) => arch switch

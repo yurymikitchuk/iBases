@@ -264,10 +264,22 @@ public partial class MainWindow : Window
     {
         if (e.Key == Key.Enter)
         {
-            if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+            // Ctrl+Enter — default action (как в 1С): запуск выбранной ИБ.
+            // Enter / Shift+Enter — следующее / предыдущее совпадение.
+            if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                if (_vm.CanLaunch)
+                    OnEnterpriseClick(sender, e);
+            }
+            else if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
+            {
                 _vm.FindPrevious();
+            }
             else
+            {
                 _vm.FindNext();
+            }
+
             e.Handled = true;
         }
         else if (e.Key == Key.Escape)
@@ -564,6 +576,9 @@ public partial class MainWindow : Window
         var moveVisibility = _vm.CanReorder ? Visibility.Visible : Visibility.Collapsed;
         MoveUpMenuItem.Visibility = moveVisibility;
         MoveDownMenuItem.Visibility = moveVisibility;
+        // Avoid double separator when Move↑↓ are collapsed (e.g. favorites-only filter).
+        FavoritesMenuSeparatorBefore.Visibility = moveVisibility;
+
     }
 
     private void OnEnterpriseClick(object sender, RoutedEventArgs e)
@@ -731,6 +746,7 @@ public partial class MainWindow : Window
             if (_prefs.FavoriteIds != null)
                 _prefs.FavoriteIds.RemoveAll(x => x.Equals(node.Id, StringComparison.OrdinalIgnoreCase));
             _prefs.Comments?.Remove(node.Id);
+            _prefs.BaseIcons?.Remove(node.Id);
             if (string.Equals(_prefs.LastLaunchedId, node.Id, StringComparison.OrdinalIgnoreCase))
                 _prefs.LastLaunchedId = null;
             _prefs.Save();

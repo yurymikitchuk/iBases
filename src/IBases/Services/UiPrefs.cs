@@ -34,6 +34,12 @@ public sealed class UiPrefs
     public Dictionary<string, string>? Comments { get; set; }
 
     /// <summary>
+    /// Custom list icon key per info-base ID (see <see cref="IbIconCatalog"/>).
+    /// Missing / empty → stock Database.png. Not written to ibases.v8i.
+    /// </summary>
+    public Dictionary<string, string>? BaseIcons { get; set; }
+
+    /// <summary>
     /// Cached full paths to client binaries.
     /// Key: "{versionFolder}|thick" or "{versionFolder}|thin" (e.g. "8.3.26.1581|thin").
     /// </summary>
@@ -99,6 +105,26 @@ public sealed class UiPrefs
         {
             // Prefs are best-effort; ignore IO failures.
         }
+    }
+
+    /// <summary>
+    /// Persist list icon for an info base. Null/empty/unknown → remove entry (stock Database.png).
+    /// Does not call <see cref="Save"/> — caller batches with comments etc.
+    /// </summary>
+    public void SetBaseIconKey(string id, string? iconKey)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return;
+
+        var key = IbIconCatalog.CanonicalKey(iconKey);
+        if (key != null && !IbIconCatalog.IsKnownKey(key))
+            key = null;
+
+        var map = BaseIcons ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (key == null)
+            map.Remove(id);
+        else
+            map[id] = key;
     }
 
     /// <summary>One-shot copy from former %APPDATA%\IBStart\ui.json after rebrand.</summary>

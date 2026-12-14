@@ -34,6 +34,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private string _statusToolTip = "";
     private bool _isSearchOpen;
     private string _searchText = "";
+    private bool _showFavoritesOnly;
     private int _matchIndex = -1;
     private readonly List<BaseNode> _matches = new();
 
@@ -45,8 +46,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public MainWindowViewModel(UiPrefs prefs)
     {
         _prefs = prefs;
-        IbasesStore.TryRepair();
-        _listDocument = BaseListService.LoadLocalDocument();
+        _listDocument = IbasesStore.LoadRepaired();
         Roots = BaseListService.BuildTree(_listDocument, prefs);
         InitializeFromPrefs(prefs);
         ScheduleCommonMerge();
@@ -215,6 +215,15 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     {
         if (_isLaunching)
             return;
+
+        // Favorites-only filter with nothing to show — hint in status (not a modal).
+        if (ShowFavoritesOnly && !FlatItems.Any(n => !n.IsGroup && !n.IsRootHeader))
+        {
+            StatusConnect = "Нет избранных";
+            StatusMeta = "";
+            StatusToolTip = "Нет избранных";
+            return;
+        }
 
         if (node is null || node.IsRootHeader)
         {
@@ -426,13 +435,39 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     /// <summary>Manual order (sort-by-name off), list editable, and not filtering.</summary>
     public bool CanReorder =>
-        !_isLaunching && _allowEditInfoBaseList && _sortMode == ListSortMode.Manual && !IsFiltering;
+        !_isLaunching && _allowEditInfoBaseList && _sortMode == ListSortMode.Manual && !IsViewNarrowed;
 
     public bool CanMoveUp => CanMoveSelected(-1);
     public bool CanMoveDown => CanMoveSelected(1);
 
     public string FavoriteMenuHeader =>
         Selected is { IsFavorite: true } ? "Убрать из избранного" : "В избранное";
+
+    /// <summary>
+    /// Session-only filter (IS1): like search — keep folders that contain favorites
+    /// and the favorites themselves. Not stored in ui.json; always off at startup.
+    /// </summary>
+    public bool ShowFavoritesOnly
+    {
+        get => _showFavoritesOnly;
+        set
+        {
+            if (_showFavoritesOnly == value) return;
+            _showFavoritesOnly = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CanReorder));
+            OnPropertyChanged(nameof(CanMoveUp));
+            OnPropertyChanged(nameof(CanMoveDown));
+
+            var keepId = Selected?.Id;
+            if (!_showFavoritesOnly && !string.IsNullOrWhiteSpace(keepId))
+                ExpandPathTo(Roots, keepId);
+
+            RebuildFlat(keepSelection: true, preferredId: keepId);
+            UpdateStatusBar(Selected);
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
 
     public ICommand ToggleGroupCommand { get; private set; } = null!;
     public ICommand ToggleFavoriteCommand { get; private set; } = null!;
@@ -489,7 +524,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(MatchStatus));
     }
 
-    private bool IsFiltering => IsSearchOpen && !string.IsNullOrWhiteSpace(SearchText);
+    private bool IsSearchFiltering => IsSearchOpen && !string.IsNullOrWhiteSpace(SearchText);
+
+    /// <summary>Search text and/or favorites-only mode narrow the visible tree/list.</summary>
+    private bool IsViewNarrowed => IsSearchFiltering || ShowFavoritesOnly;
 
     private void UpdateCommands()
     {
@@ -591,17 +629,19 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     private List<BaseNode> GetReorderPeers(BaseNode node)
     {
+        // Only local (!External) peers — CommonInfoBases rows must not enter TryApplyOrder
+        // (local ibases.v8i has no such IDs → silent membership fail). B4.
         if (!DisplayAsTree)
         {
             var bases = new List<BaseNode>();
             CollectBases(Roots, bases);
-            return Ordered(bases).ToList();
+            return Ordered(bases.Where(n => !n.IsExternal)).ToList();
         }
 
         var siblings = FindSiblingList(node);
         return siblings == null
             ? new List<BaseNode>()
-            : Ordered(siblings.Where(n => !n.IsRootHeader)).ToList();
+            : Ordered(siblings.Where(n => !n.IsRootHeader && !n.IsExternal)).ToList();
     }
 
     private IList<BaseNode>? FindSiblingList(BaseNode node)
@@ -658,6 +698,18 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _prefs.Save();
         RebuildFlat(keepSelection: true);
         OnPropertyChanged(nameof(FavoriteMenuHeader));
+    }
+
+    /// <summary>Persists list icon for an info base in UI-prefs (F1). Null key → stock Database.png.</summary>
+    public void SetBaseIcon(BaseNode node, string? iconKey)
+    {
+        if (node.IsGroup || node.IsRootHeader)
+            return;
+
+        _prefs.SetBaseIconKey(node.Id, iconKey);
+        var canonical = IbIconCatalog.CanonicalKey(iconKey);
+        node.IconKey = canonical != null && IbIconCatalog.IsKnownKey(canonical) ? canonical : null;
+        _prefs.Save();
     }
 
     private void SelectLastLaunchedOrFirst()
@@ -738,7 +790,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         CollectExpandedIds(Roots, expanded);
 
         var id = selectId ?? Selected?.Id;
-        _listDocument = BaseListService.LoadLocalDocument();
+        _listDocument = IbasesStore.LoadRepaired();
         ApplyLoadedTree(BaseListService.BuildTree(_listDocument, _prefs), id, expanded);
         ScheduleCommonMerge();
     }
@@ -885,8 +937,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     {
         if (!group.IsGroup) return;
 
-        // While filtering, visibility ignores IsExpanded — only remember the flag.
-        if (!DisplayAsTree || IsFiltering)
+        // While narrowed (search / favorites-only), visibility ignores IsExpanded — only remember the flag.
+        if (!DisplayAsTree || IsViewNarrowed)
         {
             group.IsExpanded = !group.IsExpanded;
             return;
@@ -989,10 +1041,10 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private void RebuildMatches()
     {
         _matches.Clear();
-        if (!IsFiltering) return;
+        if (!IsSearchFiltering) return;
         foreach (var item in FlatItems)
         {
-            if (NodeMatches(item))
+            if (!item.IsGroup && !item.IsRootHeader && MatchesSearchText(item))
                 _matches.Add(item);
         }
     }
@@ -1028,6 +1080,9 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         }
 
         OnPropertyChanged(nameof(MatchStatus));
+        // Selection may stay null (e.g. favorites-only with no favorites) — refresh status hint.
+        if (!_isLaunching)
+            UpdateStatusBar(Selected);
         CommandManager.InvalidateRequerySuggested();
         ListRebuilt?.Invoke();
     }
@@ -1043,7 +1098,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
         foreach (var node in Ordered(bases))
         {
-            if (IsFiltering && !NodeMatches(node))
+            if (!LeafPassesFilters(node))
                 continue;
 
             node.Depth = 0;
@@ -1064,14 +1119,15 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     private void AppendVisible(BaseNode node, int depth)
     {
-        if (IsFiltering && !NodeMatches(node) && !HasMatchingDescendant(node))
+        // Search / favorites-only: same pattern — keep ancestors of matching leaves.
+        if (IsViewNarrowed && !ShouldShowNarrowed(node))
             return;
 
         node.Depth = depth;
         FlatItems.Add(node);
 
-        var showChildren = node.IsGroup && (IsFiltering
-            ? HasMatchingDescendant(node)
+        var showChildren = node.IsGroup && (IsViewNarrowed
+            ? HasPassingDescendant(node)
             : node.IsExpanded);
 
         if (showChildren)
@@ -1081,23 +1137,47 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         }
     }
 
-    private bool NodeMatches(BaseNode node)
+    private bool ShouldShowNarrowed(BaseNode node)
     {
-        if (!IsFiltering) return true;
+        if (node.IsGroup || node.IsRootHeader)
+            return HasPassingDescendant(node);
+        return LeafPassesFilters(node);
+    }
+
+    private bool LeafPassesFilters(BaseNode node)
+    {
+        if (node.IsGroup || node.IsRootHeader)
+            return false;
+        if (ShowFavoritesOnly && !node.IsFavorite)
+            return false;
+        if (IsSearchFiltering && !MatchesSearchText(node))
+            return false;
+        return true;
+    }
+
+    private bool MatchesSearchText(BaseNode node)
+    {
         var q = SearchText.Trim();
         return KeyboardLayoutFold.Matches(node.Title, q)
                || KeyboardLayoutFold.Matches(node.ConnectString, q)
                || KeyboardLayoutFold.Matches(node.Comment, q);
     }
 
-    private bool HasMatchingDescendant(BaseNode node)
+    private bool HasPassingDescendant(BaseNode node)
     {
-        if (!IsFiltering) return false;
         foreach (var child in node.Children)
         {
-            if (NodeMatches(child) || HasMatchingDescendant(child))
+            if (child.IsGroup || child.IsRootHeader)
+            {
+                if (HasPassingDescendant(child))
+                    return true;
+            }
+            else if (LeafPassesFilters(child))
+            {
                 return true;
+            }
         }
+
         return false;
     }
 

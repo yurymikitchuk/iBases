@@ -94,7 +94,7 @@
             <Grid Grid.Column="1"
                   VerticalAlignment="Center"
                   HorizontalAlignment="Center">
-              <Image Source="pack://application:,,,/Assets/Database.png">
+              <Image Source="{Binding RowIconSource}">
                 <Image.Style>
                   <Style TargetType="Image" BasedOn="{StaticResource RowAssetIconStyle}">
                     <Style.Triggers>
@@ -204,7 +204,6 @@
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
                 <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
-                <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
               </Grid.ColumnDefinitions>
               <TextBox x:Name="SearchBox"
                        Grid.Column="0"
@@ -213,20 +212,30 @@
                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                        VerticalAlignment="Center"
                        PreviewKeyDown="OnSearchBoxPreviewKeyDown"/>
-              <TextBlock Grid.Column="1"
-                         Text="{Binding MatchStatus}"
-                         Style="{StaticResource CaptionTextStyle}"
-                         VerticalAlignment="Center"
-                         Margin="{StaticResource FindStatusMargin}"/>
-              <Button Grid.Column="2"
-                      Content="&#xE711;"
-                      FontFamily="{StaticResource IconFont}"
-                      FontSize="{StaticResource FontSizeGlyph}"
-                      Margin="{StaticResource FindCloseMargin}"
-                      VerticalAlignment="Center"
-                      ToolTip="Закрыть (Esc)"
-                      Style="{StaticResource FindCloseButtonStyle}"
-                      Command="{Binding CloseSearchCommand}"/>
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          VerticalAlignment="Center">
+                <TextBlock Text="{Binding MatchStatus}"
+                           Style="{StaticResource FindMatchStatusStyle}"/>
+                <Border Style="{StaticResource FindChromeSeparatorStyle}"/>
+                <Button Content="↓"
+                        Style="{StaticResource FindChromeButtonStyle}"
+                        Margin="{StaticResource FindNavButtonMargin}"
+                        VerticalAlignment="Center"
+                        ToolTip="Следующее совпадение (F3)"
+                        Command="{Binding FindNextCommand}"/>
+                <Button Content="↑"
+                        Style="{StaticResource FindChromeButtonStyle}"
+                        Margin="{StaticResource FindNavButtonMargin}"
+                        VerticalAlignment="Center"
+                        ToolTip="Предыдущее совпадение (Shift+F3)"
+                        Command="{Binding FindPreviousCommand}"/>
+                <Button Content="&#xE711;"
+                        VerticalAlignment="Center"
+                        ToolTip="Закрыть (Esc)"
+                        Style="{StaticResource FindCloseButtonStyle}"
+                        Command="{Binding CloseSearchCommand}"/>
+              </StackPanel>
             </Grid>
           </Border>
         </Border>
@@ -337,6 +346,9 @@
                           Style="{StaticResource AppMenuItemStyle}"
                           InputGestureText="Ctrl+Shift+Down"
                           Command="{Binding MoveDownCommand}"/>
+                <!-- Shown only with Move↑↓; otherwise EditListMenuSeparatorAfter already divides CRUD | favorites. -->
+                <Separator x:Name="FavoritesMenuSeparatorBefore"
+                           Style="{StaticResource AppMenuSeparatorStyle}"/>
                 <MenuItem Header="{Binding FavoriteMenuHeader}"
                           Style="{StaticResource AppMenuItemStyle}"
                           Command="{Binding ToggleFavoriteCommand}">
@@ -344,6 +356,17 @@
                     <TextBlock Text="&#xE735;" Style="{StaticResource MenuIconStyle}"/>
                   </MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="Показывать только избранные"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          IsCheckable="True"
+                          IsChecked="{Binding ShowFavoritesOnly, Mode=TwoWay}">
+                  <MenuItem.Icon>
+                    <TextBlock Text="&#xE73E;"
+                               Style="{StaticResource MenuIconStyle}"
+                               Visibility="{Binding ShowFavoritesOnly, Converter={StaticResource BoolToVis}}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <Separator Style="{StaticResource AppMenuSeparatorStyle}"/>
                 <MenuItem x:Name="MaintenanceMenuItem"
                           Header="Обслуживание…"
                           Style="{StaticResource AppMenuItemStyle}"

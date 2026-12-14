@@ -28,16 +28,34 @@
             <TextBox x:Name="NameBox" Style="{StaticResource AppTextBoxStyle}"/>
           </Border>
 
-          <TextBlock Text="Комментарий (виден только в iBases)"
+          <TextBlock Text="Значок и комментарий (видны только в iBases)"
                      Style="{StaticResource FormLabelStyle}"/>
-          <Border Style="{StaticResource FindFieldStyle}"
-                  Height="{StaticResource FormCommentHeight}"
-                  MinHeight="{StaticResource FormCommentHeight}">
-            <TextBox x:Name="CommentBox" Style="{StaticResource AppTextBoxStyle}"
-                     AcceptsReturn="True" TextWrapping="Wrap"
-                     VerticalContentAlignment="Top"
-                     VerticalScrollBarVisibility="Auto"/>
-          </Border>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+              <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="IconButton"
+                    Grid.Column="0"
+                    Style="{StaticResource IbasesExtrasIconButtonStyle}"
+                    Margin="{StaticResource IbasesExtrasIconGapMargin}"
+                    VerticalAlignment="Top"
+                    ToolTip="Выбрать значок"
+                    Click="OnIconPickClick">
+              <Image x:Name="IconPreview"
+                     Style="{StaticResource RowAssetIconStyle}"
+                     RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+            </Button>
+            <Border Grid.Column="1"
+                    Style="{StaticResource FindFieldStyle}"
+                    Height="{StaticResource FormCommentHeight}"
+                    MinHeight="{StaticResource FormCommentHeight}">
+              <TextBox x:Name="CommentBox" Style="{StaticResource AppTextBoxStyle}"
+                       AcceptsReturn="True" TextWrapping="Wrap"
+                       VerticalContentAlignment="Top"
+                       VerticalScrollBarVisibility="Auto"/>
+            </Border>
+          </Grid>
         </StackPanel>
       </Border>
 

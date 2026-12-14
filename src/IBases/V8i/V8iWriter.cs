@@ -5,8 +5,6 @@ namespace IBases.V8i;
 
 public static class V8iWriter
 {
-    private static readonly UTF8Encoding Utf8Bom = new(encoderShouldEmitUTF8Identifier: true);
-
     public static string WriteToString(V8iDocument document)
     {
         // Stock 1cestart on Windows expects CRLF in ibases.v8i.
@@ -46,6 +44,9 @@ public static class V8iWriter
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
 
-        File.WriteAllText(path, WriteToString(document), Utf8Bom);
+        // Preserve existing file encoding (BOM / ANSI); new file → UTF-8 BOM. B5.
+        var encoding = V8iParser.DetectEncoding(path);
+        File.WriteAllText(path, WriteToString(document), encoding);
     }
 }
+

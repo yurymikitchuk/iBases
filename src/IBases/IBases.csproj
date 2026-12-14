@@ -13,8 +13,8 @@
     <Product>iBases</Product>
     <Title>iBases</Title>
     <Description>Быстрый запуск 1С:Предприятия</Description>
-    <Version>0.1.0</Version>
-    <InformationalVersion>0.1.0</InformationalVersion>
+    <Version>0.2.0</Version>
+    <InformationalVersion>0.2.0</InformationalVersion>
     <!-- Self-contained publish: only Russian BCL/WPF satellites (UI strings are ours). -->
     <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -25,6 +25,11 @@
     <Resource Include="Assets\Folder.png" />
     <Resource Include="Assets\QuestionMark.png" />
     <Resource Include="Assets\InfoMark.png" />
+    <Resource Include="Assets\IbIcons\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="IBases.Tests" />
   </ItemGroup>
 
 </Project>

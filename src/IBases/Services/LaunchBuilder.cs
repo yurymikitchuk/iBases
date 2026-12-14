@@ -25,9 +25,16 @@ public sealed class LaunchPlan
     public bool Ok => Error == null;
 
     /// <summary>
+    /// When true, an immediate exit of the started PID is not treated as failure
+    /// (platform often hands off to another 1cv8/1cv8c under /AppAutoCheckMode). B8.
+    /// </summary>
+    public bool TolerateImmediateExit { get; init; }
+
+    /// <summary>
     /// Starts the client. Waits until its UI message loop is ready (or timeout) —
     /// that is only "window appeared", not "infobase connected".
-    /// Returns false if the process exited immediately (keep launcher open to fix settings).
+    /// Returns false if the process exited immediately (keep launcher open to fix settings),
+    /// unless <see cref="TolerateImmediateExit"/> is set.
     /// WaitForInputIdle runs on a worker thread so the launcher UI can stay responsive.
     /// </summary>
     public Task<bool> StartAsync(int inputIdleTimeoutMs = 20_000)
@@ -61,7 +68,7 @@ public sealed class LaunchPlan
             return Task.FromResult(false);
 
         if (inputIdleTimeoutMs <= 0)
-            return Task.FromResult(IsProcessAlive(process));
+            return Task.FromResult(EvaluateHandoff(process, TolerateImmediateExit));
 
         return Task.Run(() =>
         {
@@ -74,8 +81,19 @@ public sealed class LaunchPlan
                 // No GUI message loop, or process already exited.
             }
 
-            return IsProcessAlive(process);
+            return EvaluateHandoff(process, TolerateImmediateExit);
         });
+    }
+
+    /// <summary>
+    /// After WaitForInputIdle: live process = OK; exited = OK only if tolerate
+    /// (1C auto-check handoff). Exposed for tests. B8.
+    /// </summary>
+    internal static bool EvaluateHandoff(Process process, bool tolerateImmediateExit)
+    {
+        if (IsProcessAlive(process))
+            return true;
+        return tolerateImmediateExit;
     }
 
     private static bool IsProcessAlive(Process process)
@@ -132,7 +150,11 @@ public static class LaunchBuilder
 
         cfg ??= StartCfgReader.Load();
         var useThin = mode == ClientAppMode.ThinClient;
-        var arch = PlatformLocator.ResolveAppArch(node.AppArchField, node.AdditionalParameters);
+        // Merge one-shot before arch resolve so /AppArch in «Запуск с параметрами» picks the exe. B7.
+        var additional = MergeAdditionalParameters(
+            ResolveAdditionalParameters(node),
+            oneShot);
+        var arch = PlatformLocator.ResolveAppArch(node.AppArchField, additional);
         var platform = PlatformLocator.FindBest(node.Version, arch, prefs, cfg);
         if (platform == null)
             return Fail(LaunchTarget.Enterprise, "Не найдена установленная платформа 1С (1cv8).");
@@ -143,9 +165,6 @@ public static class LaunchBuilder
 
         // Speed comes only from the IB's ClientConnectionSpeed= (no window-level override).
         var effectiveLow = ResolveLowSpeed(node.ConnectionSpeed) && useThin;
-        var additional = MergeAdditionalParameters(
-            ResolveAdditionalParameters(node),
-            oneShot);
         var args = BuildArgs(
             "ENTERPRISE",
             connect,
@@ -164,7 +183,11 @@ public static class LaunchBuilder
             Target = LaunchTarget.Enterprise,
             ExecutablePath = exe,
             Arguments = args,
-            Platform = platform
+            Platform = platform,
+            // First PID often exits when the platform restarts under auto-check. B8.
+            TolerateImmediateExit = autoCheckMode
+                || ContainsSwitch(args, "/AppAutoCheckMode")
+                || ContainsSwitch(args, "/AppAutoCheckVersion+")
         };
     }
 
@@ -382,7 +405,8 @@ public static class LaunchBuilder
         else if (!additionalHasWsa && useWebServerOsAuth == true)
             sb.Append(" /WSA+");
 
-        if (lowSpeed)
+        // One /O only: Additional / one-shot win over card ClientConnectionSpeed=Low. B6.
+        if (lowSpeed && !ContainsSwitch(additional, "/O"))
             sb.Append(" /O Low");
 
         if (additional.Length > 0)
@@ -490,9 +514,23 @@ public static class LaunchBuilder
                 }
                 else if (!char.IsWhiteSpace(c))
                 {
-                    // Unquoted value: consume until whitespace before next switch or end.
+                    // Unquoted value glued to switch (/OLow): consume until whitespace.
                     while (after < result.Length && !char.IsWhiteSpace(result[after]))
                         after++;
+                }
+                else
+                {
+                    // Space after switch: consume one unquoted value token (/O Low),
+                    // but not the next switch (/Debug …).
+                    var valueStart = after;
+                    while (valueStart < result.Length && char.IsWhiteSpace(result[valueStart]))
+                        valueStart++;
+                    if (valueStart < result.Length && result[valueStart] != '/')
+                    {
+                        after = valueStart;
+                        while (after < result.Length && !char.IsWhiteSpace(result[after]))
+                            after++;
+                    }
                 }
             }
 

@@ -182,6 +182,7 @@ public static class BaseListService
         var sortMode = prefs.SortMode;
         var favoriteIds = new HashSet<string>(prefs.FavoriteIds ?? [], StringComparer.OrdinalIgnoreCase);
         var comments = prefs.Comments ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var icons = prefs.BaseIcons ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         var groups = document.Sections.Where(s => s.IsGroup).ToList();
         var bases = document.Sections.Where(s => !s.IsGroup).ToList();
@@ -228,6 +229,7 @@ public static class BaseListService
         {
             var id = string.IsNullOrEmpty(b.Id) ? Guid.NewGuid().ToString("D") : b.Id;
             comments.TryGetValue(id, out var comment);
+            icons.TryGetValue(id, out var iconKey);
             var node = new BaseNode
             {
                 Id = id,
@@ -238,6 +240,9 @@ public static class BaseListService
                 Kind = BaseNodeKind.InfoBase,
                 IsExternal = b.IsExternal,
                 IsFavorite = favoriteIds.Contains(id),
+                IconKey = string.IsNullOrWhiteSpace(iconKey) || !IbIconCatalog.IsKnownKey(iconKey)
+                    ? null
+                    : IbIconCatalog.CanonicalKey(iconKey),
                 AppMode = b.AppMode,
                 DefaultAppMode = b.DefaultAppMode,
                 Version = b.Version,

@@ -85,9 +85,12 @@
   <Thickness x:Key="PrimaryButtonPadding">12,0</Thickness>
   <Thickness x:Key="MenuItemPadding">10,7</Thickness>
   <Thickness x:Key="MenuPadding">4</Thickness>
+  <Thickness x:Key="ToolTipPadding">8,6</Thickness>
   <Thickness x:Key="MenuPopupShadowPadding">0,0,10,10</Thickness>
   <Thickness x:Key="FindBarPadding">8,6</Thickness>
   <Thickness x:Key="FindStatusMargin">4,0,2,0</Thickness>
+  <Thickness x:Key="FindChromeSeparatorMargin">2,0,4,0</Thickness>
+  <Thickness x:Key="FindNavButtonMargin">0,0,0,0</Thickness>
   <Thickness x:Key="FindCloseMargin">0,0,4,0</Thickness>
   <Thickness x:Key="ListPadding">4</Thickness>
   <Thickness x:Key="RowPadding">8,5</Thickness>
@@ -143,6 +146,14 @@
   <sys:Double x:Key="FollowLinkWindowWidth">560</sys:Double>
   <sys:Double x:Key="LaunchWithParamsWindowWidth">560</sys:Double>
   <sys:Double x:Key="MaintenanceWindowWidth">600</sys:Double>
+  <!-- Compact subdialog from Edit/Add «Только в iBases». -->
+  <sys:Double x:Key="IconPickerWindowWidth">400</sys:Double>
+  <sys:Double x:Key="IconPickerCellSize">36</sys:Double>
+  <Thickness x:Key="IconPickerCellMargin">2</Thickness>
+  <Thickness x:Key="IconPickerCellPadding">6</Thickness>
+  <Thickness x:Key="IconPickerFieldPadding">4</Thickness>
+  <!-- Gap between icon preview and comment field (same row). -->
+  <Thickness x:Key="IbasesExtrasIconGapMargin">0,0,12,0</Thickness>
   <sys:Double x:Key="CacheSizeBarHeight">8</sys:Double>
   <CornerRadius x:Key="CornerCacheSizeBar">4</CornerRadius>
   <sys:Double x:Key="EditGroupWindowWidth">560</sys:Double>
@@ -163,6 +174,8 @@
   <sys:Double x:Key="FieldAffordanceWidth">32</sys:Double>
   <Thickness x:Key="BrowseFieldButtonMargin">0</Thickness>
   <Thickness x:Key="FieldAffordanceBorder">1,0,0,0</Thickness>
+  <!-- Leading affordance inside FindField (icon left of comment). -->
+  <Thickness x:Key="FieldLeadingAffordanceBorder">0,0,1,0</Thickness>
   <Thickness x:Key="RadioOptionMargin">0,0,0,6</Thickness>
   <Thickness x:Key="RadioHintMargin">0,2,0,0</Thickness>
   <Thickness x:Key="SectionHintMargin">0,2,0,16</Thickness>
@@ -189,6 +202,7 @@
   <sys:Double x:Key="FindFieldMinHeight">32</sys:Double>
   <sys:Double x:Key="FindCloseWidth">24</sys:Double>
   <sys:Double x:Key="FindCloseHeight">22</sys:Double>
+  <sys:Double x:Key="FindChromeSeparatorHeight">16</sys:Double>
   <sys:Double x:Key="ButtonIconWidth">16</sys:Double>
   <sys:Double x:Key="RowExpandHitWidth">28</sys:Double>
   <sys:Double x:Key="RowExpandHitHeight">24</sys:Double>
