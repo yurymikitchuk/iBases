@@ -38,6 +38,27 @@ public static class BaseListService
     }
 
     /// <summary>
+    /// Stock caches CommonInfoBases into local <c>ibases.v8i</c> as <c>External=1</c>.
+    /// Removes those cached sections (mutates <paramref name="target"/>).
+    /// </summary>
+    public static int RemoveExternalSections(V8iDocument target)
+        => target.Sections.RemoveAll(static s => s.IsExternal);
+
+    /// <summary>
+    /// Stock sync: drop cached <c>External=1</c>, then append from current CommonInfoBases paths.
+    /// Returns how many sections were added from common files (caller persists when needed).
+    /// </summary>
+    public static int ReplaceExternalFromCommonInfoBases(
+        V8iDocument target,
+        IEnumerable<string>? commonPaths,
+        int timeoutMsPerFile = DefaultCommonTimeoutMs,
+        string? localPathToSkip = null)
+    {
+        RemoveExternalSections(target);
+        return AppendCommonInfoBases(target, commonPaths, timeoutMsPerFile, localPathToSkip);
+    }
+
+    /// <summary>
     /// Appends External=1 clones from common .v8i files into <paramref name="target"/> (mutates it).
     /// Returns how many sections were added.
     /// </summary>
