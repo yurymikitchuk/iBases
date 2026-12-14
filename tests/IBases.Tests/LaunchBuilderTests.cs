@@ -31,6 +31,31 @@ public class LaunchBuilderTests
     }
 
     [Fact]
+    public void BuildArgs_single_O_additional_overrides_card_Low()
+    {
+        // B6: card ClientConnectionSpeed=Low must not stack a second /O beside Additional/one-shot.
+        ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
+        var args = LaunchBuilder.BuildArgs("ENTERPRISE", connect, lowSpeed: true, "/O Normal");
+        Assert.Equal("ENTERPRISE /F\"D:\\Bases\\Demo\" /O Normal", args);
+        Assert.DoesNotContain("/O Low", args, StringComparison.OrdinalIgnoreCase);
+
+        var merged = LaunchBuilder.MergeAdditionalParameters("/O Low", "/O Normal");
+        var oneShot = LaunchBuilder.BuildArgs("ENTERPRISE", connect, lowSpeed: true, merged);
+        Assert.Equal("ENTERPRISE /F\"D:\\Bases\\Demo\" /O Normal", oneShot);
+    }
+
+    [Fact]
+    public void ResolveAppArch_one_shot_overrides_card_field()
+    {
+        // B7: «Запуск с параметрами» /AppArch must win before FindBest.
+        var merged = LaunchBuilder.MergeAdditionalParameters("/Debug", "/AppArch x86_64");
+        Assert.Equal(AppArch.X86_64, PlatformLocator.ResolveAppArch("x86", merged));
+
+        var keepCard = LaunchBuilder.MergeAdditionalParameters("/Debug", "/UC\"1\"");
+        Assert.Equal(AppArch.X86, PlatformLocator.ResolveAppArch("x86", keepCard));
+    }
+
+    [Fact]
     public void BuildArgs_uses_IBName_and_saved_user()
     {
         ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
@@ -95,6 +120,10 @@ public class LaunchBuilderTests
     {
         Assert.Equal("/Debug", LaunchBuilder.RemoveSwitch("/N\"Ivan\" /Debug", "/N"));
         Assert.Equal("/N\"Ivan\"", LaunchBuilder.RemoveSwitch("/N\"Ivan\" /WA-", "/WA"));
+        // Spaced unquoted value (/O Low) must not leave a stray "Low".
+        Assert.Equal("", LaunchBuilder.RemoveSwitch("/O Low", "/O"));
+        Assert.Equal("/Debug", LaunchBuilder.RemoveSwitch("/O Low /Debug", "/O"));
+        Assert.Equal("/O Low", LaunchBuilder.RemoveSwitch("/Debug /O Low", "/Debug"));
     }
 
     [Fact]
@@ -176,6 +205,104 @@ public class LaunchBuilderTests
         Assert.Contains("/AppAutoCheckMode", plan.Arguments, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/UseHwLicenses-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/AppAutoCheckVersion+", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.True(plan.TolerateImmediateExit); // B8: auto-check handoff
+    }
+
+    [Fact]
+    public void BuildEnterprise_explicit_mode_does_not_tolerate_fast_exit_without_version_plus()
+    {
+        // B8: without auto-check handoff flags, fast-exit stays an error signal.
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3.26.1581",
+            AppMode = ClientAppMode.ThinClient,
+            AppArchField = "x86"
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.ThinClient, prefs, new StartCfg());
+        if (!plan.Ok)
+            return; // full build may be absent
+
+        Assert.DoesNotContain("/AppAutoCheckMode", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("/AppAutoCheckVersion-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.False(plan.TolerateImmediateExit);
+    }
+
+    [Fact]
+    public void EvaluateHandoff_exited_pid_without_tolerate_is_failure()
+    {
+        // Real handoff: first 1cv8 PID is already dead when Idle finishes.
+        using var process = StartAndWaitForExit();
+        Assert.False(LaunchPlan.EvaluateHandoff(process, tolerateImmediateExit: false));
+    }
+
+    [Fact]
+    public void EvaluateHandoff_exited_pid_with_tolerate_is_success_B8()
+    {
+        using var process = StartAndWaitForExit();
+        Assert.True(LaunchPlan.EvaluateHandoff(process, tolerateImmediateExit: true));
+    }
+
+    private static System.Diagnostics.Process StartAndWaitForExit()
+    {
+        var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = Path.Combine(Environment.SystemDirectory, "where.exe"),
+            Arguments = "zzznosuch_ibases_b8_handoff",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        });
+        Assert.NotNull(process);
+        Assert.True(process!.WaitForExit(5_000));
+        process.Refresh();
+        Assert.True(process.HasExited);
+        return process;
+    }
+
+    [Fact]
+    public void BuildEnterprise_one_shot_AppArch_reaches_cmdline()
+    {
+        // B7: one-shot /AppArch is merged into args; exe follows ResolveAppArch(merged).
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3",
+            AppMode = ClientAppMode.ThinClient,
+            AppArchField = "x86"
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(
+            node,
+            ClientAppMode.ThinClient,
+            prefs,
+            new StartCfg(),
+            oneShotAdditional: "/AppArch x86_64");
+        if (!plan.Ok)
+        {
+            // x64 platform may be absent — still assert merge path used for arch.
+            var merged = LaunchBuilder.MergeAdditionalParameters(
+                LaunchBuilder.ResolveAdditionalParameters(node),
+                "/AppArch x86_64");
+            Assert.Equal(AppArch.X86_64, PlatformLocator.ResolveAppArch(node.AppArchField, merged));
+            return;
+        }
+
+        Assert.Contains("/AppArch", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("x86_64", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+        Assert.True(
+            plan.ExecutablePath!.Contains("x64", StringComparison.OrdinalIgnoreCase)
+            || plan.Platform!.Is64Bit);
     }
 
     [Fact]

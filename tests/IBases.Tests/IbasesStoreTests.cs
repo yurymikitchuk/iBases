@@ -621,6 +621,41 @@ public class IbasesStoreTests
     }
 
     [Fact]
+    public void TryApplyOrder_list_mode_ignores_External_sections()
+    {
+        // B4: External=1 must not participate in local OrderInList rewrite.
+        var path = Path.Combine(Path.GetTempPath(), "ibases-order-ext-" + Guid.NewGuid().ToString("N") + ".v8i");
+        try
+        {
+            File.WriteAllText(path,
+                "[A]\r\nConnect=File=\"D:\\A\";\r\nID=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb\r\n" +
+                "OrderInList=1000\r\nFolder=/\r\nOrderInTree=100\r\nExternal=0\r\nApp=Auto\r\n" +
+                "[B]\r\nConnect=File=\"D:\\B\";\r\nID=cccccccc-cccc-cccc-cccc-cccccccccccc\r\n" +
+                "OrderInList=2000\r\nFolder=/\r\nOrderInTree=200\r\nExternal=0\r\nApp=Auto\r\n" +
+                "[Ext]\r\nConnect=File=\"D:\\Ext\";\r\nID=dddddddd-dddd-dddd-dddd-dddddddddddd\r\n" +
+                "OrderInList=3000\r\nFolder=/\r\nOrderInTree=300\r\nExternal=1\r\nApp=Auto\r\n",
+                new System.Text.UTF8Encoding(true));
+
+            Assert.True(IbasesStore.TryApplyOrder(
+                [
+                    "cccccccc-cccc-cccc-cccc-cccccccccccc",
+                    "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+                ],
+                treeMode: false,
+                path: path));
+
+            var doc = IbasesStore.Load(path);
+            Assert.Equal(1024, IbasesStore.FindById(doc, "cccccccc-cccc-cccc-cccc-cccccccccccc")!.OrderInList);
+            Assert.Equal(2048, IbasesStore.FindById(doc, "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")!.OrderInList);
+            Assert.Equal(3000, IbasesStore.FindById(doc, "dddddddd-dddd-dddd-dddd-dddddddddddd")!.OrderInList);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void ReadInfoBaseSections_skips_groups_and_empty_files()
     {
         var linkPath = Path.Combine(Path.GetTempPath(), "ibases-read-link-" + Guid.NewGuid().ToString("N") + ".v8i");

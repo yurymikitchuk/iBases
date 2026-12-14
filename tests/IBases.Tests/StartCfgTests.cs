@@ -104,4 +104,59 @@ public class StartCfgTests
         int G(int i) => i < got.Length && int.TryParse(got[i], out var n) ? n : 0;
         Assert.Equal(max, new Version(G(0), G(1), G(2), G(3)));
     }
+
+    [Fact]
+    public void FindBest_uses_client_bin_cache_before_scan()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ibases-cache-" + Guid.NewGuid().ToString("N"));
+        var version = "8.3.99.9999";
+        var binDir = Path.Combine(root, version, "bin");
+        Directory.CreateDirectory(binDir);
+        var thick = Path.Combine(binDir, "1cv8.exe");
+        // Minimal MZ so Is64BitExecutable does not throw; treated as x86.
+        File.WriteAllBytes(thick, [0x4D, 0x5A, ..new byte[62]]);
+        try
+        {
+            var prefs = new UiPrefs
+            {
+                ClientBinCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [$"{version}|x86|thick"] = thick
+                }
+            };
+            var cfg = new StartCfg(); // empty roots → scan would find nothing useful for 8.3.99.9999
+
+            var bin = PlatformLocator.FindBest(version, AppArch.X86Preferred, prefs, cfg);
+            Assert.NotNull(bin);
+            Assert.Equal(version, bin!.VersionFolder);
+            Assert.Equal(thick, bin.ThickExePath);
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch { /* best-effort */ }
+        }
+    }
+
+    [Fact]
+    public void FindBest_skips_stale_cache_and_scans()
+    {
+        var installed = PlatformLocator.EnumerateInstalled(PlatformLocator.DefaultRoots).ToList();
+        if (installed.Count == 0)
+            return;
+
+        var prefs = new UiPrefs
+        {
+            ClientBinCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["8.3.1.1|x86|thick"] = Path.Combine(Path.GetTempPath(), "missing-1cv8-" + Guid.NewGuid().ToString("N") + ".exe")
+            }
+        };
+        var cfg = new StartCfg();
+        foreach (var root in PlatformLocator.DefaultRoots)
+            cfg.InstalledLocations.Add(root);
+
+        var bin = PlatformLocator.FindBest(installed[0].VersionFolder, AppArch.X86Preferred, prefs, cfg);
+        Assert.NotNull(bin);
+        Assert.Equal(installed[0].VersionFolder, bin!.VersionFolder);
+    }
 }

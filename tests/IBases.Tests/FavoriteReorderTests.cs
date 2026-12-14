@@ -49,6 +49,25 @@ public class FavoriteReorderTests
     }
 
     [Fact]
+    public void CanReorderRelative_skips_External_peers_between_locals()
+    {
+        // B4: CommonInfoBases (External) in the merged list must not block local reorder.
+        var a = Base("a", "A", favorite: false, order: 1000);
+        var ext = Base("ext", "Ext", favorite: false, order: 1500, external: true);
+        var b = Base("b", "B", favorite: false, order: 2000);
+        var prefs = ManualListPrefs();
+        var vm = new MainWindowViewModel(new ObservableCollection<BaseNode> { a, ext, b }, prefs);
+
+        Assert.True(vm.CanReorderRelative(a, b));
+        Assert.True(vm.CanReorderRelative(b, a));
+        Assert.False(vm.CanReorderRelative(a, ext));
+        Assert.False(vm.CanReorderRelative(ext, b));
+
+        vm.Selected = a;
+        Assert.True(vm.CanMoveDown);
+    }
+
+    [Fact]
     public void TryReorderRelative_rewrites_OrderInList_inside_favorite_block()
     {
         var path = Path.Combine(Path.GetTempPath(), "ibases-fav-order-" + Guid.NewGuid().ToString("N") + ".v8i");
@@ -111,13 +130,14 @@ public class FavoriteReorderTests
         FavoriteIds = favoriteIds.ToList()
     };
 
-    private static BaseNode Base(string id, string title, bool favorite, int order) => new()
+    private static BaseNode Base(string id, string title, bool favorite, int order, bool external = false) => new()
     {
         Id = id,
         Title = title,
         Kind = BaseNodeKind.InfoBase,
         ConnectString = $"File=\"D:\\{title}\";",
         IsFavorite = favorite,
+        IsExternal = external,
         OrderInList = order,
         OrderInTree = order,
         Folder = "/"
