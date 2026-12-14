@@ -790,6 +790,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         CollectExpandedIds(Roots, expanded);
 
         var id = selectId ?? Selected?.Id;
+        // Keep External=1 cache for offline (stock); ScheduleCommonMerge syncs or purges.
         _listDocument = IbasesStore.LoadRepaired();
         ApplyLoadedTree(BaseListService.BuildTree(_listDocument, _prefs), id, expanded);
         ScheduleCommonMerge();
@@ -803,46 +804,72 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         return BaseListService.TryWriteLinkFile(_listDocument, node.Id, targetPath);
     }
 
+    /// <summary>
+    /// Stock-like CommonInfoBases sync (B9):
+    /// empty list → drop External=1 from local ibases.v8i;
+    /// non-empty → refresh External cache only after a successful read (keep old cache offline).
+    /// </summary>
     private void ScheduleCommonMerge()
     {
         var generation = Interlocked.Increment(ref _mergeGeneration);
         var prefs = _prefs;
-        var localSnapshot = BaseListService.CloneDocument(_listDocument);
+        var cachedSnapshot = BaseListService.CloneDocument(_listDocument);
 
         _ = Task.Run(() =>
         {
             try
             {
                 var cfg = StartCfgReader.Load();
-                if (cfg.CommonInfoBases.Count == 0)
-                    return;
-
-                var added = BaseListService.AppendCommonInfoBases(
-                    localSnapshot,
-                    cfg.CommonInfoBases,
-                    BaseListService.DefaultCommonTimeoutMs);
-                if (added <= 0)
-                    return;
-
-                var tree = BaseListService.BuildTree(localSnapshot, prefs);
                 var dispatcher = Application.Current?.Dispatcher;
                 if (dispatcher is null)
                     return;
 
+                if (cfg.CommonInfoBases.Count == 0)
+                {
+                    dispatcher.BeginInvoke(() =>
+                    {
+                        if (generation != _mergeGeneration)
+                            return;
+
+                        if (BaseListService.RemoveExternalSections(_listDocument) <= 0)
+                            return;
+
+                        IbasesStore.Save(_listDocument);
+                        var expanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        CollectExpandedIds(Roots, expanded);
+                        ApplyLoadedTree(
+                            BaseListService.BuildTree(_listDocument, prefs),
+                            Selected?.Id,
+                            expanded);
+                    }, DispatcherPriority.Background);
+                    return;
+                }
+
+                var fresh = BaseListService.CloneDocument(cachedSnapshot);
+                BaseListService.RemoveExternalSections(fresh);
+                var added = BaseListService.AppendCommonInfoBases(
+                    fresh,
+                    cfg.CommonInfoBases,
+                    BaseListService.DefaultCommonTimeoutMs);
+                if (added <= 0)
+                    return; // keep on-screen / on-disk External=1 cache (offline)
+
+                var tree = BaseListService.BuildTree(fresh, prefs);
                 dispatcher.BeginInvoke(() =>
                 {
                     if (generation != _mergeGeneration)
                         return;
 
+                    IbasesStore.Save(fresh);
                     var expanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     CollectExpandedIds(Roots, expanded);
-                    _listDocument = localSnapshot;
+                    _listDocument = fresh;
                     ApplyLoadedTree(tree, Selected?.Id, expanded);
                 }, DispatcherPriority.Background);
             }
             catch
             {
-                // Best-effort: local list already shown.
+                // Best-effort: cached local list (incl. External) already shown.
             }
         });
     }
