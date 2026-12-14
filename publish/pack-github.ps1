@@ -1,18 +1,18 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Stages github-repo/ (source for GitHub) and github-releases/ (ZIP + notes + checksums).
+  Stages github-repo-<version>/ (source for GitHub) and github-releases-<version>/ (ZIP + notes + checksums).
   Upload to GitHub is manual.
 #>
 param(
-    [string]$Version = "0.1.0",
+    [string]$Version = "0.2.0",
     [switch]$SkipBuild
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$repoOut = Join-Path $root "github-repo"
-$relOut = Join-Path $root "github-releases"
+$repoOut = Join-Path $root "github-repo-$Version"
+$relOut = Join-Path $root "github-releases-$Version"
 $fddDir = Join-Path $PSScriptRoot "framework-dependent"
 $scDir = Join-Path $PSScriptRoot "self-contained"
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -52,7 +52,7 @@ function Write-Utf8File([string]$Path, [string]$Text) {
 }
 
 # --- github-repo ---
-Write-Host "==> github-repo -> $repoOut" -ForegroundColor Cyan
+Write-Host "==> github-repo-$Version -> $repoOut" -ForegroundColor Cyan
 if (Test-Path -LiteralPath $repoOut) {
     Remove-Item -LiteralPath $repoOut -Recurse -Force
 }
@@ -75,8 +75,9 @@ artifacts/
 *.userosscache
 *.binlog
 *.pdb
-github-repo/
-github-releases/
+github-repo-*/
+github-releases-*/
+Backups/
 publish/framework-dependent/
 publish/self-contained/
 "@
@@ -117,10 +118,10 @@ Get-ChildItem -LiteralPath $repoOut -Recurse -Directory -Force -ErrorAction Sile
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
 $repoFiles = @(Get-ChildItem -LiteralPath $repoOut -Recurse -File).Count
-Write-Host "    github-repo files: $repoFiles"
+Write-Host "    github-repo-$Version files: $repoFiles"
 
 # --- github-releases ---
-Write-Host "==> github-releases -> $relOut" -ForegroundColor Cyan
+Write-Host "==> github-releases-$Version -> $relOut" -ForegroundColor Cyan
 if (Test-Path -LiteralPath $relOut) {
     Remove-Item -LiteralPath $relOut -Recurse -Force
 }
@@ -150,4 +151,4 @@ Get-ChildItem -LiteralPath $relOut -File | ForEach-Object {
     Write-Host ("    {0}  ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB))
 }
 
-Write-Host "Done. Upload github-repo/ to the Git repository; attach github-releases/* to the GitHub Release." -ForegroundColor Green
+Write-Host "Done. Upload github-repo-$Version/ to the Git repository; attach github-releases-$Version/* to the GitHub Release." -ForegroundColor Green
