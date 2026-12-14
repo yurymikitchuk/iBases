@@ -58,6 +58,126 @@ public class CommonInfoBasesTests
     }
 
     [Fact]
+    public void RemoveExternalSections_purges_stale_common_cache_from_local_file()
+    {
+        var localPath = TempV8i(
+            "[Локальная]\r\n" +
+            "Connect=File=\"D:\\Local\";\r\n" +
+            "ID=11111111-1111-1111-1111-111111111111\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=0\r\nApp=Auto\r\n" +
+            "[Устаревшая общая]\r\n" +
+            "Connect=File=\"D:\\Stale\";\r\n" +
+            "ID=99999999-9999-9999-9999-999999999999\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=1\r\nApp=Auto\r\n");
+
+        try
+        {
+            var doc = BaseListService.LoadLocalDocument(localPath);
+            Assert.Equal(2, doc.Sections.Count);
+            Assert.Equal(1, BaseListService.RemoveExternalSections(doc));
+            IbasesStore.Save(doc, localPath);
+
+            var reloaded = BaseListService.LoadLocalDocument(localPath);
+            var local = Assert.Single(reloaded.Sections);
+            Assert.Equal("Локальная", local.Name);
+            Assert.False(local.IsExternal);
+        }
+        finally
+        {
+            TryDelete(localPath);
+        }
+    }
+
+    [Fact]
+    public void ReplaceExternalFromCommonInfoBases_rewrites_local_cache_like_stock()
+    {
+        var localPath = TempV8i(
+            "[Локальная]\r\n" +
+            "Connect=File=\"D:\\Local\";\r\n" +
+            "ID=11111111-1111-1111-1111-111111111111\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=0\r\nApp=Auto\r\n" +
+            "[Старая общая]\r\n" +
+            "Connect=File=\"D:\\Old\";\r\n" +
+            "ID=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=1\r\nApp=Auto\r\n");
+
+        var commonPath = TempV8i(
+            "[Новая общая]\r\n" +
+            "Connect=File=\"D:\\New\";\r\n" +
+            "ID=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=0\r\nApp=ThinClient\r\n");
+
+        try
+        {
+            var doc = BaseListService.LoadLocalDocument(localPath);
+            var added = BaseListService.ReplaceExternalFromCommonInfoBases(
+                doc,
+                [commonPath],
+                timeoutMsPerFile: 2000,
+                localPathToSkip: localPath);
+            Assert.Equal(1, added);
+            IbasesStore.Save(doc, localPath);
+
+            var reloaded = BaseListService.LoadLocalDocument(localPath);
+            Assert.Equal(2, reloaded.Sections.Count);
+            Assert.Contains(reloaded.Sections, s =>
+                s.Id.Equals("11111111-1111-1111-1111-111111111111", StringComparison.OrdinalIgnoreCase)
+                && !s.IsExternal);
+            Assert.Contains(reloaded.Sections, s =>
+                s.Id.Equals("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", StringComparison.OrdinalIgnoreCase)
+                && s.IsExternal);
+            Assert.DoesNotContain(reloaded.Sections, s =>
+                s.Id.Equals("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            TryDelete(localPath);
+            TryDelete(commonPath);
+        }
+    }
+
+    [Fact]
+    public void ReplaceExternalFromCommonInfoBases_keeps_caller_cache_when_common_file_missing()
+    {
+        // Offline policy: do not commit a wipe when Append adds nothing — caller keeps prior External.
+        var localPath = TempV8i(
+            "[Локальная]\r\n" +
+            "Connect=File=\"D:\\Local\";\r\n" +
+            "ID=11111111-1111-1111-1111-111111111111\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=0\r\nApp=Auto\r\n" +
+            "[Кэш общая]\r\n" +
+            "Connect=File=\"D:\\Cached\";\r\n" +
+            "ID=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\r\n" +
+            "OrderInList=0\r\nFolder=/\r\nOrderInTree=0\r\nExternal=1\r\nApp=Auto\r\n");
+
+        var missing = Path.Combine(Path.GetTempPath(), "ibases-missing-common-" + Guid.NewGuid().ToString("N") + ".v8i");
+
+        try
+        {
+            var onDisk = BaseListService.LoadLocalDocument(localPath);
+            Assert.Equal(2, onDisk.Sections.Count);
+
+            var attempt = BaseListService.CloneDocument(onDisk);
+            var added = BaseListService.ReplaceExternalFromCommonInfoBases(
+                attempt,
+                [missing],
+                timeoutMsPerFile: 500,
+                localPathToSkip: localPath);
+            Assert.Equal(0, added);
+            Assert.Single(attempt.Sections); // wiped in the attempt document only
+
+            // Successful path would Save(attempt); on failure we must not — disk cache stays.
+            var reloaded = BaseListService.LoadLocalDocument(localPath);
+            Assert.Equal(2, reloaded.Sections.Count);
+            Assert.Contains(reloaded.Sections, s => s.IsExternal);
+        }
+        finally
+        {
+            TryDelete(localPath);
+        }
+    }
+
+    [Fact]
     public void AppendCommonInfoBases_skips_local_ibases_path_and_missing_files()
     {
         var localPath = TempV8i(
