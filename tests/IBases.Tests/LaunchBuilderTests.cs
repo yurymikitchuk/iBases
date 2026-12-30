@@ -56,7 +56,7 @@ public class LaunchBuilderTests
     }
 
     [Fact]
-    public void BuildArgs_uses_IBName_and_saved_user()
+    public void BuildArgs_uses_IBName_without_saved_user()
     {
         ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
         var args = LaunchBuilder.BuildArgs(
@@ -66,11 +66,11 @@ public class LaunchBuilderTests
             additionalParameters: null,
             useWindowsAuth: true,
             useWebServerOsAuth: false,
-            userName: "Администратор",
             listName: "Demo (File=\"D:\\Bases\\Demo\")");
         Assert.Equal(
-            "ENTERPRISE /IBName\"Demo (File=\"\"D:\\Bases\\Demo\"\")\" /N\"Администратор\" /WSA-",
+            "ENTERPRISE /IBName\"Demo (File=\"\"D:\\Bases\\Demo\"\")\" /WSA-",
             args);
+        Assert.DoesNotContain("/N", args, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class LaunchBuilderTests
     }
 
     [Fact]
-    public void BuildArgs_does_not_override_N_or_WA_from_additional()
+    public void BuildArgs_keeps_explicit_N_from_additional()
     {
         ConnectInfo.TryParse("File=\"D:\\Bases\\Demo\";", out var connect);
         var args = LaunchBuilder.BuildArgs(
@@ -97,7 +97,6 @@ public class LaunchBuilderTests
             lowSpeed: false,
             additionalParameters: "/N\"Ivan\" /WA-",
             useWindowsAuth: false,
-            userName: "Other",
             listName: "Demo");
         Assert.Equal("ENTERPRISE /IBName\"Demo\" /N\"Ivan\" /WA-", args);
     }
@@ -396,8 +395,76 @@ public class LaunchBuilderTests
         Assert.True(plan.Ok, plan.Error);
         Assert.Contains("1cv8.exe", plan.ExecutablePath!, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith("DESIGNER /F", plan.Arguments);
+        Assert.DoesNotContain("/N", plan.Arguments, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/UseHwLicenses-", plan.Arguments, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("/AppAutoCheckVersion+", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BuildEnterprise_does_not_pass_saved_user_even_when_def_usr_exists()
+    {
+        // TradeNew has %APPDATA%\1C\1cv8\<ID>\def.usr; stock launch must not inject /N.
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "e0166efb-6785-43f5-b043-cec537af58a9",
+            Title = "ABC.Управление торговлей для Беларуси (Srvr=\"1Cserver-vel\";Ref=\"TradeNew\")",
+            ConnectString = "Srvr=\"1Cserver-vel\";Ref=\"TradeNew\";",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3.10",
+            AppMode = ClientAppMode.Auto
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.Auto, prefs, new StartCfg());
+        if (!plan.Ok)
+            return;
+
+        Assert.DoesNotContain("/N", plan.Arguments, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void BuildEnterprise_keeps_additional_N()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "e0166efb-6785-43f5-b043-cec537af58a9",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3",
+            AppMode = ClientAppMode.ThinClient,
+            AdditionalParameters = "/N\"Ivan\""
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(node, ClientAppMode.ThinClient, prefs, new StartCfg());
+        Assert.True(plan.Ok, plan.Error);
+        Assert.Contains("/N\"Ivan\"", plan.Arguments, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildEnterprise_one_shot_N_reaches_cmdline()
+    {
+        var prefs = new UiPrefs();
+        var node = new BaseNode
+        {
+            Id = "1",
+            Title = "Demo",
+            ConnectString = "File=\"D:\\Bases\\Demo\"",
+            Kind = BaseNodeKind.InfoBase,
+            Version = "8.3",
+            AppMode = ClientAppMode.ThinClient
+        };
+
+        var plan = LaunchBuilder.BuildEnterprise(
+            node,
+            ClientAppMode.ThinClient,
+            prefs,
+            new StartCfg(),
+            oneShotAdditional: "/N\"Петров\" /P\"x\"");
+        Assert.True(plan.Ok, plan.Error);
+        Assert.Contains("/N\"Петров\"", plan.Arguments, StringComparison.Ordinal);
+        Assert.Contains("/P\"x\"", plan.Arguments, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -118,6 +118,32 @@ public class FavoritesOnlyFilterTests
         Assert.Equal("Нет избранных", vm.StatusConnect);
     }
 
+    [Fact]
+    public void WindowTitle_appends_favorites_and_recent_suffix()
+    {
+        var fav = Base("f1", "Fav", favorite: true);
+        var prefs = new UiPrefs
+        {
+            DisplayAsTree = true,
+            SortMode = ListSortMode.Manual,
+            FavoriteIds = ["f1"],
+            RememberRecentCount = 4,
+            RecentIds = ["f1"]
+        };
+        var vm = new MainWindowViewModel(new ObservableCollection<BaseNode> { fav }, prefs);
+
+        Assert.Equal(MainWindowViewModel.BaseWindowTitle, vm.WindowTitle);
+
+        vm.ShowFavoritesOnly = true;
+        Assert.Equal(MainWindowViewModel.BaseWindowTitle + " — избранные", vm.WindowTitle);
+
+        vm.ShowRecentOnly = true;
+        Assert.Equal(MainWindowViewModel.BaseWindowTitle + " — последние выбранные", vm.WindowTitle);
+
+        vm.ShowRecentOnly = false;
+        Assert.Equal(MainWindowViewModel.BaseWindowTitle, vm.WindowTitle);
+    }
+
     private static UiPrefs TreePrefs() => new()
     {
         DisplayAsTree = true,
