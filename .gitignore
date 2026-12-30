@@ -10,7 +10,9 @@ artifacts/
 *.userosscache
 *.binlog
 *.pdb
-github-repo/
-github-releases/
+v*/
+github-repo-*/
+github-releases-*/
+Backups/
 publish/framework-dependent/
 publish/self-contained/
