@@ -48,26 +48,19 @@
           <TextBlock Text="Частые ключи"
                      Style="{StaticResource FormLabelStyle}"/>
           <TextBlock Text="/N&quot;Имя&quot; — пользователь"
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource FormLabelMargin}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
           <TextBlock Text="/P&quot;…&quot; — пароль"
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource FormLabelMargin}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
           <TextBlock Text="/UC&quot;…&quot; — код блокировки"
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource FormLabelMargin}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
           <TextBlock Text="/WA+ / /WA- — Windows-аутентификация вкл./выкл."
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource FormLabelMargin}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
           <TextBlock Text="/C&quot;…&quot; — параметр запуска (строка в приложение)"
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource FormLabelMargin}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
           <TextBlock Text="/O Low — низкая скорость соединения"
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource FormLabelMargin}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
           <TextBlock Text="/Debug — отладка"
-                     Style="{StaticResource CaptionTextStyle}"
-                     Margin="{StaticResource ZeroThickness}"/>
+                     Style="{StaticResource CaptionStackStyle}"/>
         </StackPanel>
       </Border>
     </StackPanel>

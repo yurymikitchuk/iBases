@@ -36,13 +36,9 @@
           <StackPanel Grid.Column="1"
                       Margin="{StaticResource DialogIconGapMargin}">
             <TextBlock Text="iBases — Запуск 1С:Предприятия"
-                       Style="{StaticResource SectionTitleStyle}"
-                       TextWrapping="Wrap"
-                       Margin="{StaticResource FormLabelMargin}"/>
-            <TextBlock Style="{StaticResource CaptionTextStyle}"
-                       TextWrapping="Wrap"
-                       TextTrimming="None"
-                       Margin="{StaticResource FormFieldGapMargin}">
+                       Style="{StaticResource FormSectionTitleStyle}"
+                       TextWrapping="Wrap"/>
+            <TextBlock Style="{StaticResource SectionHintStyle}">
               <Run>Быстрый лаунчер списка информационных баз 1С.</Run>
               <LineBreak/>
               <Run>Совместим со штатным списком (ibases.v8i), стартует без лишних проверок.</Run>
@@ -55,7 +51,6 @@
             <TextBlock Text="Скачать актуальный релиз на GitHub"
                        Style="{StaticResource LinkTextStyle}"
                        HorizontalAlignment="Left"
-                       Margin="{StaticResource ZeroThickness}"
                        MouseLeftButtonUp="OnReleasesLinkClick"/>
           </StackPanel>
         </Grid>

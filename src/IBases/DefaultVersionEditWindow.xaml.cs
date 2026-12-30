@@ -16,11 +16,11 @@ public partial class DefaultVersionEditWindow : Window
         InitializeComponent();
         DialogWindow.SuppressStartupFlash(this);
 
-        AddCombo(ArchBox, AppArch.Unspecified, "Автоматически");
-        AddCombo(ArchBox, AppArch.X86, "x86");
-        AddCombo(ArchBox, AppArch.X86Preferred, "x86_prt");
-        AddCombo(ArchBox, AppArch.X86_64, "x86_64");
-        AddCombo(ArchBox, AppArch.X86_64Preferred, "x86_64_prt");
+        AddCombo(ArchBox, AppArch.Unspecified, AppArchText.ToDisplay(AppArch.Unspecified));
+        AddCombo(ArchBox, AppArch.X86, AppArchText.ToDisplay(AppArch.X86));
+        AddCombo(ArchBox, AppArch.X86Preferred, AppArchText.ToDisplay(AppArch.X86Preferred));
+        AddCombo(ArchBox, AppArch.X86_64, AppArchText.ToDisplay(AppArch.X86_64));
+        AddCombo(ArchBox, AppArch.X86_64Preferred, AppArchText.ToDisplay(AppArch.X86_64Preferred));
 
         FromBox.Text = from ?? "";
         ToBox.Text = to ?? "";

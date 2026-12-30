@@ -5,7 +5,7 @@
         xmlns:conv="clr-namespace:IBases.Converters"
         xmlns:models="clr-namespace:IBases.Models"
         Style="{StaticResource AppWindowStyle}"
-        Title="Запуск 1С:Предприятия"
+        Title="{Binding WindowTitle}"
         Height="{StaticResource MainWindowHeight}"
         Width="{StaticResource MainWindowWidth}"
         MinHeight="{StaticResource MainWindowMinHeight}"
@@ -358,12 +358,25 @@
                 </MenuItem>
                 <MenuItem Header="Показывать только избранные"
                           Style="{StaticResource AppMenuItemStyle}"
+                          InputGestureText="F8"
                           IsCheckable="True"
                           IsChecked="{Binding ShowFavoritesOnly, Mode=TwoWay}">
                   <MenuItem.Icon>
                     <TextBlock Text="&#xE73E;"
                                Style="{StaticResource MenuIconStyle}"
                                Visibility="{Binding ShowFavoritesOnly, Converter={StaticResource BoolToVis}}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Показывать последние выбранные"
+                          Style="{StaticResource AppMenuItemStyle}"
+                          InputGestureText="F9"
+                          IsCheckable="True"
+                          IsEnabled="{Binding CanShowRecentOnly}"
+                          IsChecked="{Binding ShowRecentOnly, Mode=TwoWay}">
+                  <MenuItem.Icon>
+                    <TextBlock Text="&#xE73E;"
+                               Style="{StaticResource MenuIconStyle}"
+                               Visibility="{Binding ShowRecentOnly, Converter={StaticResource BoolToVis}}"/>
                   </MenuItem.Icon>
                 </MenuItem>
                 <Separator Style="{StaticResource AppMenuSeparatorStyle}"/>

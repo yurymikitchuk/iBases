@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Input;
 using IBases.Services;
 
 namespace IBases;
@@ -19,6 +20,7 @@ public partial class SettingsWindow : Window
         _prefs = prefs;
         _cfg = StartCfgReader.Load();
         InitializeComponent();
+        DataObject.AddPastingHandler(RememberRecentCountBox, OnRememberRecentCountPasting);
         DialogWindow.SuppressStartupFlash(this);
         LoadUi();
     }
@@ -36,6 +38,10 @@ public partial class SettingsWindow : Window
     {
         DisplayAsTreeCheck.IsChecked = _prefs.DisplayAsTree;
         SortByNameCheck.IsChecked = _prefs.SortMode == ListSortMode.ByName;
+        var recentCount = RecentBases.ClampCount(_prefs.RememberRecentCount);
+        RememberRecentCheck.IsChecked = recentCount > 0;
+        RememberRecentCountBox.Text = (recentCount > 0 ? recentCount : RecentBases.DefaultCount).ToString();
+        RefreshRememberRecentUi();
         ShowConfiguratorCheck.IsChecked = _prefs.ShowConfigurator;
         ShowAboutCheck.IsChecked = _prefs.ShowAbout;
         ShowStatusBarCheck.IsChecked = _prefs.ShowStatusBar;
@@ -87,6 +93,23 @@ public partial class SettingsWindow : Window
             _prefs.ShowAbout = ShowAboutCheck.IsChecked == true;
             _prefs.ShowStatusBar = ShowStatusBarCheck.IsChecked == true;
             _prefs.AllowEditInfoBaseList = AllowEditListCheck.IsChecked == true;
+            int recentCount;
+            if (RememberRecentCheck.IsChecked != true)
+            {
+                recentCount = 0;
+            }
+            else if (!TryReadRememberRecentCount(out recentCount))
+            {
+                AppMessageWindow.Show(this,
+                    "Укажите число от 1 до 99.",
+                    Title);
+                RememberRecentCountBox.Focus();
+                RememberRecentCountBox.SelectAll();
+                return;
+            }
+
+            _prefs.RememberRecentCount = recentCount;
+            RecentBases.Trim(_prefs);
             _prefs.Save();
 
             ApplyCfgFromUi();
@@ -132,5 +155,104 @@ public partial class SettingsWindow : Window
     {
         DialogResult = false;
         Close();
+    }
+
+    private void OnClearRecentClick(object sender, RoutedEventArgs e)
+    {
+        if (!AppConfirmWindow.Confirm(this,
+                "Очистить список последних выбранных информационных баз?",
+                Title))
+            return;
+
+        _prefs.RecentIds = [];
+        _prefs.Save();
+        RefreshRememberRecentUi();
+    }
+
+    private void OnRememberRecentCheckChanged(object sender, RoutedEventArgs e)
+        => RefreshRememberRecentUi();
+
+    private void RefreshRememberRecentUi()
+    {
+        var on = RememberRecentCheck.IsChecked == true;
+        RememberRecentCountField.IsEnabled = on;
+        RememberRecentCountBox.IsEnabled = on;
+        RememberRecentCountUpButton.IsEnabled = on;
+        RememberRecentCountDownButton.IsEnabled = on;
+        ClearRecentButton.IsEnabled = on && RecentBases.HasRemembered(_prefs);
+    }
+
+    private void OnRememberRecentCountUpClick(object sender, RoutedEventArgs e)
+        => StepRememberRecentCount(1);
+
+    private void OnRememberRecentCountDownClick(object sender, RoutedEventArgs e)
+        => StepRememberRecentCount(-1);
+
+    private void OnRememberRecentCountPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Up)
+        {
+            StepRememberRecentCount(1);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down)
+        {
+            StepRememberRecentCount(-1);
+            e.Handled = true;
+        }
+    }
+
+    private void OnRememberRecentCountPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (RememberRecentCheck.IsChecked != true)
+            return;
+        StepRememberRecentCount(e.Delta > 0 ? 1 : -1);
+        e.Handled = true;
+    }
+
+    private void StepRememberRecentCount(int delta)
+    {
+        if (RememberRecentCheck.IsChecked != true)
+            return;
+
+        var current = TryReadRememberRecentCount(out var parsed)
+            ? parsed
+            : RecentBases.DefaultCount;
+        var next = Math.Clamp(current + delta, 1, RecentBases.MaxCount);
+        RememberRecentCountBox.Text = next.ToString();
+        RememberRecentCountBox.SelectAll();
+        RememberRecentCountBox.Focus();
+    }
+
+    private void OnRememberRecentCountPreviewTextInput(object sender, TextCompositionEventArgs e)
+        => e.Handled = e.Text.Any(c => !char.IsDigit(c));
+
+    private void OnRememberRecentCountPasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (!e.DataObject.GetDataPresent(DataFormats.UnicodeText, true)
+            && !e.DataObject.GetDataPresent(DataFormats.Text, true))
+        {
+            e.CancelCommand();
+            return;
+        }
+
+        var text = ((e.DataObject.GetData(DataFormats.UnicodeText, true)
+                     ?? e.DataObject.GetData(DataFormats.Text, true)) as string ?? "").Trim();
+        if (text.Length == 0 || text.Any(c => !char.IsDigit(c)))
+            e.CancelCommand();
+    }
+
+    private bool TryReadRememberRecentCount(out int count)
+    {
+        count = RecentBases.DefaultCount;
+        var text = (RememberRecentCountBox.Text ?? "").Trim();
+        if (text.Length == 0)
+            return false;
+        if (!int.TryParse(text, out var parsed))
+            return false;
+        if (parsed < 1 || parsed > RecentBases.MaxCount)
+            return false;
+        count = parsed;
+        return true;
     }
 }

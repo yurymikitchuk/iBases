@@ -59,8 +59,9 @@ public sealed class SettingsVersionRow : INotifyPropertyChanged
         get
         {
             var text = $"{From} → {To}";
-            var arch = AppArchText.ToV8i(Arch);
-            return string.IsNullOrEmpty(arch) ? text : $"{text}; {arch}";
+            return Arch == AppArch.Unspecified
+                ? text
+                : $"{text}; {AppArchText.ToDisplay(Arch)}";
         }
     }
 

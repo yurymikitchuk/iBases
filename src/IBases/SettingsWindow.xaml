@@ -28,7 +28,86 @@
           <CheckBox x:Name="SortByNameCheck"
                     Content="Сортировать по наименованию"
                     Style="{StaticResource AppCheckBoxStyle}"
-                    Margin="{StaticResource ZeroThickness}"/>
+                    Margin="{StaticResource FormFieldGapMargin}"/>
+          <Grid Margin="{StaticResource ZeroThickness}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+              <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="RememberRecentCheck"
+                      Grid.Column="0"
+                      Content="Запоминать последние выбранные"
+                      Style="{StaticResource AppCheckBoxStyle}"
+                      Margin="{StaticResource ZeroThickness}"
+                      VerticalAlignment="Center"
+                      Checked="OnRememberRecentCheckChanged"
+                      Unchecked="OnRememberRecentCheckChanged"/>
+            <Grid Grid.Column="1"
+                  Margin="{StaticResource DialogIconGapMargin}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                <ColumnDefinition Width="{StaticResource AutoGridWidth}"/>
+              </Grid.ColumnDefinitions>
+              <Border x:Name="RememberRecentCountField"
+                      Grid.Column="0"
+                      Style="{StaticResource FindFieldStyle}"
+                      MinWidth="{StaticResource SettingsRecentCountFieldMinWidth}"
+                      VerticalAlignment="Center"
+                      Margin="{StaticResource DialogButtonGapMargin}"
+                      PreviewMouseWheel="OnRememberRecentCountPreviewMouseWheel">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource StarGridWidth}"/>
+                    <ColumnDefinition Width="{StaticResource NumericSpinnerColumnGridWidth}"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="RememberRecentCountBox"
+                           Grid.Column="0"
+                           Style="{StaticResource AppTextBoxStyle}"
+                           MaxLength="2"
+                           PreviewTextInput="OnRememberRecentCountPreviewTextInput"
+                           PreviewKeyDown="OnRememberRecentCountPreviewKeyDown"/>
+                  <Border Grid.Column="1"
+                          Style="{StaticResource NumericSpinnerHostStyle}">
+                    <Grid>
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="{StaticResource StarGridHeight}"/>
+                        <RowDefinition Height="{StaticResource AutoGridHeight}"/>
+                        <RowDefinition Height="{StaticResource StarGridHeight}"/>
+                      </Grid.RowDefinitions>
+                      <RepeatButton x:Name="RememberRecentCountUpButton"
+                                    Grid.Row="0"
+                                    Style="{StaticResource NumericSpinnerButtonStyle}"
+                                    Click="OnRememberRecentCountUpClick">
+                        <TextBlock Text="&#xE70E;"
+                                   Style="{StaticResource NumericSpinnerGlyphStyle}"/>
+                      </RepeatButton>
+                      <Border Grid.Row="1"
+                              Height="{StaticResource SeparatorThickness}"
+                              Background="{StaticResource DividerBrush}"
+                              SnapsToDevicePixels="True"/>
+                      <RepeatButton x:Name="RememberRecentCountDownButton"
+                                    Grid.Row="2"
+                                    Style="{StaticResource NumericSpinnerButtonStyle}"
+                                    Click="OnRememberRecentCountDownClick">
+                        <TextBlock Text="&#xE70D;"
+                                   Style="{StaticResource NumericSpinnerGlyphStyle}"/>
+                      </RepeatButton>
+                    </Grid>
+                  </Border>
+                </Grid>
+              </Border>
+              <Button x:Name="ClearRecentButton"
+                      Grid.Column="1"
+                      Style="{StaticResource DialogSecondaryButtonStyle}"
+                      VerticalAlignment="Center"
+                      Click="OnClearRecentClick">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE74D;" Style="{StaticResource ButtonIconStyle}"/>
+                  <TextBlock Text="Очистить" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Grid>
         </StackPanel>
       </Border>
 

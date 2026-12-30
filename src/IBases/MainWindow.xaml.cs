@@ -200,6 +200,21 @@ public partial class MainWindow : Window
             return;
         }
 
+        // F8/F9 are not text — allow even when the find box is focused.
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.F8)
+        {
+            _vm.ToggleFavoritesOnly();
+            e.Handled = true;
+            return;
+        }
+
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.F9)
+        {
+            _vm.ToggleRecentOnly();
+            e.Handled = true;
+            return;
+        }
+
         if (IsSearchBoxFocused())
             return;
 
@@ -749,6 +764,7 @@ public partial class MainWindow : Window
             _prefs.BaseIcons?.Remove(node.Id);
             if (string.Equals(_prefs.LastLaunchedId, node.Id, StringComparison.OrdinalIgnoreCase))
                 _prefs.LastLaunchedId = null;
+            _vm.ForgetRecent(node.Id);
             _prefs.Save();
 
             _vm.ReloadFromDisk(selectAfter);
@@ -841,7 +857,10 @@ public partial class MainWindow : Window
     private void OnSettingsClick(object sender, RoutedEventArgs e)
     {
         if (!SettingsWindow.ShowDialog(this, _prefs))
+        {
+            _vm.SyncRecentFromPrefs();
             return;
+        }
 
         _vm.ApplySettingsFromPrefs();
     }
@@ -850,13 +869,17 @@ public partial class MainWindow : Window
 
     private void OnListDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (_vm.Selected is { IsGroup: true } group)
+        // Only the row under the cursor — empty list chrome must not launch/toggle Selected.
+        if (FindListBoxItem(e.OriginalSource as DependencyObject) is not { DataContext: BaseNode node })
+            return;
+
+        if (node.IsGroup)
         {
-            _vm.ToggleGroup(group);
+            _vm.ToggleGroup(node);
             return;
         }
 
-        if (_vm.CanLaunch)
+        if (_vm.CanLaunch && ReferenceEquals(_vm.Selected, node))
             OnEnterpriseClick(sender, e);
     }
 
