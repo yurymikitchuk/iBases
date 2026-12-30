@@ -38,4 +38,14 @@ public static class AppArchText
         AppArch.X86_64Preferred => "x86_64_prt",
         _ => ""
     };
+
+    /// <summary>Stock 1cestart combo labels for AppArch (UI only; v8i still uses ToV8i).</summary>
+    public static string ToDisplay(AppArch arch) => arch switch
+    {
+        AppArch.X86 => "32 (x86)",
+        AppArch.X86Preferred => "Приоритет 32 (x86)",
+        AppArch.X86_64 => "64 (x86_64)",
+        AppArch.X86_64Preferred => "Приоритет 64 (x86_64)",
+        _ => "Автоматически"
+    };
 }
