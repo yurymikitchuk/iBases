@@ -162,6 +162,10 @@
   <sys:Double x:Key="EditBaseWindowMinWidth">520</sys:Double>
   <sys:Double x:Key="EditBaseWindowMinHeight">480</sys:Double>
   <sys:Double x:Key="SettingsWindowWidth">480</sys:Double>
+  <sys:Double x:Key="SettingsRecentCountFieldMinWidth">56</sys:Double>
+  <!-- 1C-like numeric spinner column inside FindField. -->
+  <sys:Int32 x:Key="NumericSpinnerRepeatDelay">400</sys:Int32>
+  <sys:Int32 x:Key="NumericSpinnerRepeatInterval">60</sys:Int32>
   <sys:Double x:Key="SettingsListEditorWindowWidth">560</sys:Double>
   <sys:Double x:Key="SettingsListEditorListHeight">280</sys:Double>
   <sys:Double x:Key="SettingsIconButtonSize">32</sys:Double>
@@ -225,6 +229,7 @@
   <GridLength x:Key="RowIconColumnGridWidth">22</GridLength>
   <GridLength x:Key="MenuIconColumnGridWidth">22</GridLength>
   <GridLength x:Key="ComboChevronColumnGridWidth">32</GridLength>
+  <GridLength x:Key="NumericSpinnerColumnGridWidth">18</GridLength>
   <GridLength x:Key="StarGridWidth">*</GridLength>
   <GridLength x:Key="ZeroStarGridWidth">0*</GridLength>
   <GridLength x:Key="OneStarGridWidth">1*</GridLength>

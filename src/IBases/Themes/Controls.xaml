@@ -390,6 +390,61 @@
     <Setter Property="Margin" Value="{StaticResource FindCloseMargin}"/>
   </Style>
 
+  <!-- Left divider + fill for the up/down column of a numeric field. -->
+  <Style x:Key="NumericSpinnerHostStyle" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="{StaticResource FieldAffordanceBorder}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="BorderBrush" Value="{StaticResource DisabledBorderBrush}"/>
+        <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="NumericSpinnerButtonStyle" TargetType="RepeatButton">
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="{StaticResource ZeroThickness}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Delay" Value="{StaticResource NumericSpinnerRepeatDelay}"/>
+    <Setter Property="Interval" Value="{StaticResource NumericSpinnerRepeatInterval}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border x:Name="Bd"
+                  Background="{TemplateBinding Background}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+              <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+              <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+              <Setter Property="Cursor" Value="Arrow"/>
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- «…» inside FindFieldStyle: muted glyph + left divider (like combo chevron). -->
   <Style x:Key="BrowseFieldButtonStyle" TargetType="Button">
     <!-- Opaque field fill so long path text cannot show through the affordance. -->
@@ -502,6 +557,9 @@
     <Setter Property="FontSize" Value="{StaticResource FontSizeGlyph}"/>
     <Setter Property="HorizontalAlignment" Value="Center"/>
   </Style>
+
+  <!-- Numeric spinner chevron inside FindField (1C regulation arrows). -->
+  <Style x:Key="NumericSpinnerGlyphStyle" TargetType="TextBlock" BasedOn="{StaticResource RowExpandGlyphStyle}"/>
 
   <!-- List row glyph (MDL2), slightly larger than side-button icons. -->
   <Style x:Key="RowIconStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedIconStyle}">
@@ -649,6 +707,13 @@
         <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
       </Trigger>
     </Style.Triggers>
+  </Style>
+
+  <!-- Stacked muted lines under a FormLabel (launch-key cheat sheet). Owns row gap. -->
+  <Style x:Key="CaptionStackStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="TextTrimming" Value="None"/>
+    <Setter Property="Margin" Value="{StaticResource FormLabelMargin}"/>
   </Style>
 
   <!-- Find-bar match counter: same muted ink / size as ↓/↑ chrome. -->
@@ -925,11 +990,15 @@
     <Setter Property="VerticalAlignment" Value="Center"/>
     <Setter Property="Margin" Value="{StaticResource FormLabelMargin}"/>
     <Style.Triggers>
-      <!-- TextBlock does not gray out with parent IsEnabled unless styled. -->
       <Trigger Property="IsEnabled" Value="False">
         <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
       </Trigger>
     </Style.Triggers>
+  </Style>
+
+  <!-- Same caption as FormLabel, no bottom gap: label sits on the same row as the field. -->
+  <Style x:Key="FormLabelInlineStyle" TargetType="TextBlock" BasedOn="{StaticResource FormLabelStyle}">
+    <Setter Property="Margin" Value="{StaticResource ZeroThickness}"/>
   </Style>
 
   <!-- Nested fields under a connect-kind radio.
