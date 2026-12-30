@@ -18,6 +18,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private V8iDocument _listDocument = new();
     private int _mergeGeneration;
     private BaseNode? _selected;
+    /// <summary>Last non-null selection; restored after an empty F8/F9 view.</summary>
+    private string? _lastSelectedId;
     private bool _displayAsTree = true;
     private bool _showConfigurator = true;
     private bool _showAbout = true;
@@ -35,6 +37,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private bool _isSearchOpen;
     private string _searchText = "";
     private bool _showFavoritesOnly;
+    private bool _showRecentOnly;
+    private int _rememberRecentCount = RecentBases.DefaultCount;
     private int _matchIndex = -1;
     private readonly List<BaseNode> _matches = new();
 
@@ -68,6 +72,8 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         _showStatusBar = prefs.ShowStatusBar;
         _allowEditInfoBaseList = prefs.AllowEditInfoBaseList;
         _sortMode = prefs.SortMode;
+        RecentBases.Normalize(prefs);
+        _rememberRecentCount = prefs.RememberRecentCount;
         RebuildFlat(keepSelection: false);
         SelectLastLaunchedOrFirst();
 
@@ -142,7 +148,11 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             if (_selected == value) return;
             if (_selected != null) _selected.IsSelected = false;
             _selected = value;
-            if (_selected != null) _selected.IsSelected = true;
+            if (_selected != null)
+            {
+                _selected.IsSelected = true;
+                _lastSelectedId = _selected.Id;
+            }
             OnPropertyChanged();
             OnPropertyChanged(nameof(FavoriteMenuHeader));
             UpdateStatusBar(_selected);
@@ -216,12 +226,20 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         if (_isLaunching)
             return;
 
-        // Favorites-only filter with nothing to show — hint in status (not a modal).
+        // Favorites-only / recent-only with nothing to show — hint in status (not a modal).
         if (ShowFavoritesOnly && !FlatItems.Any(n => !n.IsGroup && !n.IsRootHeader))
         {
             StatusConnect = "Нет избранных";
             StatusMeta = "";
             StatusToolTip = "Нет избранных";
+            return;
+        }
+
+        if (ShowRecentOnly && !FlatItems.Any(n => !n.IsGroup && !n.IsRootHeader))
+        {
+            StatusConnect = "Нет последних выбранных";
+            StatusMeta = "";
+            StatusToolTip = "Нет последних выбранных";
             return;
         }
 
@@ -404,9 +422,42 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         SortMode = _prefs.SortMode;
         _displayAsTree = _prefs.DisplayAsTree;
         OnPropertyChanged(nameof(DisplayAsTree));
+        RecentBases.Normalize(_prefs);
+        RememberRecentCount = _prefs.RememberRecentCount;
+        SyncRecentFromPrefs();
         ReloadFromDisk(Selected?.Id);
         UpdateCommands();
     }
+
+    /// <summary>Refresh F9 / PKM after the recent list changed outside Settings OK.</summary>
+    public void SyncRecentFromPrefs()
+    {
+        OnPropertyChanged(nameof(CanShowRecentOnly));
+        if (ShowRecentOnly && !CanShowRecentOnly)
+            ShowRecentOnly = false;
+        else if (ShowRecentOnly)
+            RebuildFlat(keepSelection: true);
+        UpdateCommands();
+    }
+
+    public int RememberRecentCount
+    {
+        get => _rememberRecentCount;
+        private set
+        {
+            var next = RecentBases.ClampCount(value);
+            if (_rememberRecentCount == next) return;
+            _rememberRecentCount = next;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CanShowRecentOnly));
+            if (_rememberRecentCount <= 0 && _showRecentOnly)
+                ShowRecentOnly = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    /// <summary>F9 / PKM: remembering last selected is on (count &gt; 0). Empty history still allowed.</summary>
+    public bool CanShowRecentOnly => _rememberRecentCount > 0;
 
     public bool CanLaunch
     {
@@ -435,13 +486,22 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     /// <summary>Manual order (sort-by-name off), list editable, and not filtering.</summary>
     public bool CanReorder =>
-        !_isLaunching && _allowEditInfoBaseList && _sortMode == ListSortMode.Manual && !IsViewNarrowed;
+        !_isLaunching && _allowEditInfoBaseList && _sortMode == ListSortMode.Manual && !IsViewNarrowed
+        && !ShowRecentOnly;
 
     public bool CanMoveUp => CanMoveSelected(-1);
     public bool CanMoveDown => CanMoveSelected(1);
 
     public string FavoriteMenuHeader =>
         Selected is { IsFavorite: true } ? "Убрать из избранного" : "В избранное";
+
+    /// <summary>Stock caption; F8/F9 append a session-filter suffix.</summary>
+    public const string BaseWindowTitle = "Запуск 1С:Предприятия";
+
+    public string WindowTitle =>
+        ShowRecentOnly ? BaseWindowTitle + " — последние выбранные"
+        : ShowFavoritesOnly ? BaseWindowTitle + " — избранные"
+        : BaseWindowTitle;
 
     /// <summary>
     /// Session-only filter (IS1): like search — keep folders that contain favorites
@@ -453,20 +513,65 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
         set
         {
             if (_showFavoritesOnly == value) return;
+            if (value && _showRecentOnly)
+            {
+                _showRecentOnly = false;
+                OnPropertyChanged(nameof(ShowRecentOnly));
+            }
+
             _showFavoritesOnly = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(CanReorder));
-            OnPropertyChanged(nameof(CanMoveUp));
-            OnPropertyChanged(nameof(CanMoveDown));
-
-            var keepId = Selected?.Id;
-            if (!_showFavoritesOnly && !string.IsNullOrWhiteSpace(keepId))
-                ExpandPathTo(Roots, keepId);
-
-            RebuildFlat(keepSelection: true, preferredId: keepId);
-            UpdateStatusBar(Selected);
-            CommandManager.InvalidateRequerySuggested();
+            NotifyNarrowedViewChanged();
         }
+    }
+
+    /// <summary>
+    /// Session-only filter (F2): flat MRU of last launched bases. Not stored in ui.json.
+    /// Mutually exclusive with <see cref="ShowFavoritesOnly"/>.
+    /// </summary>
+    public bool ShowRecentOnly
+    {
+        get => _showRecentOnly;
+        set
+        {
+            if (value && !CanShowRecentOnly)
+                value = false;
+            if (_showRecentOnly == value) return;
+            if (value && _showFavoritesOnly)
+            {
+                _showFavoritesOnly = false;
+                OnPropertyChanged(nameof(ShowFavoritesOnly));
+            }
+
+            _showRecentOnly = value;
+            OnPropertyChanged();
+            NotifyNarrowedViewChanged();
+        }
+    }
+
+    public void ToggleFavoritesOnly() => ShowFavoritesOnly = !ShowFavoritesOnly;
+
+    public void ToggleRecentOnly()
+    {
+        if (!ShowRecentOnly && !CanShowRecentOnly)
+            return;
+        ShowRecentOnly = !ShowRecentOnly;
+    }
+
+    private void NotifyNarrowedViewChanged()
+    {
+        OnPropertyChanged(nameof(CanReorder));
+        OnPropertyChanged(nameof(CanMoveUp));
+        OnPropertyChanged(nameof(CanMoveDown));
+        OnPropertyChanged(nameof(WindowTitle));
+
+        var keepId = Selected?.Id;
+        if (!ShowFavoritesOnly && !ShowRecentOnly && !string.IsNullOrWhiteSpace(keepId))
+            ExpandPathTo(Roots, keepId);
+
+        RebuildFlat(keepSelection: true, preferredId: keepId);
+        UpdateStatusBar(Selected);
+        CommandManager.InvalidateRequerySuggested();
     }
 
     public ICommand ToggleGroupCommand { get; private set; } = null!;
@@ -527,7 +632,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private bool IsSearchFiltering => IsSearchOpen && !string.IsNullOrWhiteSpace(SearchText);
 
     /// <summary>Search text and/or favorites-only mode narrow the visible tree/list.</summary>
-    private bool IsViewNarrowed => IsSearchFiltering || ShowFavoritesOnly;
+    private bool IsViewNarrowed => IsSearchFiltering || ShowFavoritesOnly || ShowRecentOnly;
 
     private void UpdateCommands()
     {
@@ -781,7 +886,17 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     {
         if (node.IsGroup) return;
         _prefs.LastLaunchedId = node.Id;
+        RecentBases.Remember(_prefs, node.Id);
         _prefs.Save();
+        if (ShowRecentOnly)
+            RebuildFlat(keepSelection: true, preferredId: node.Id);
+    }
+
+    public void ForgetRecent(string? id)
+    {
+        RecentBases.Remove(_prefs, id);
+        if (ShowRecentOnly)
+            RebuildFlat(keepSelection: true);
     }
 
     public void ReloadFromDisk(string? selectId = null)
@@ -1078,10 +1193,12 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
     private void RebuildFlat(bool keepSelection, string? preferredId = null)
     {
-        var keepId = preferredId ?? (keepSelection ? Selected?.Id : null);
+        var keepId = preferredId ?? (keepSelection ? (Selected?.Id ?? _lastSelectedId) : null);
 
         FlatItems.Clear();
-        if (!DisplayAsTree)
+        if (ShowRecentOnly)
+            AppendRecentList();
+        else if (!DisplayAsTree)
             AppendFlatList();
         else
         {
@@ -1091,28 +1208,42 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
 
         RebuildMatches();
 
+        BaseNode? restored;
         if (keepId != null)
         {
-            var restored = FlatItems.FirstOrDefault(x =>
-                               x.Id.Equals(keepId, StringComparison.OrdinalIgnoreCase))
-                           ?? FlatItems.FirstOrDefault(x => !x.IsGroup)
-                           ?? FlatItems.FirstOrDefault(x => !x.IsRootHeader);
-            if (!ReferenceEquals(Selected, restored))
-                Selected = restored;
+            restored = FlatItems.FirstOrDefault(x =>
+                           x.Id.Equals(keepId, StringComparison.OrdinalIgnoreCase))
+                       ?? FirstSelectable();
         }
-        else if (Selected != null && FlatItems.All(x => x.Id != Selected.Id))
+        else if (Selected != null && FlatItems.Any(x => x.Id == Selected.Id))
         {
-            Selected = FlatItems.FirstOrDefault(x => !x.IsGroup)
-                       ?? FlatItems.FirstOrDefault(x => !x.IsRootHeader);
+            restored = Selected;
+        }
+        else if (keepSelection)
+        {
+            // Empty F8/F9 clears Selected; when the list is shown again, pick a row
+            // so 1С / Конфигуратор / Изменить / Удалить do not stay disabled.
+            restored = FirstSelectable();
+        }
+        else
+        {
+            restored = Selected;
         }
 
+        if (!ReferenceEquals(Selected, restored))
+            Selected = restored;
+
         OnPropertyChanged(nameof(MatchStatus));
-        // Selection may stay null (e.g. favorites-only with no favorites) — refresh status hint.
+        // Selection stays null only when the visible list has no row to select.
         if (!_isLaunching)
             UpdateStatusBar(Selected);
         CommandManager.InvalidateRequerySuggested();
         ListRebuilt?.Invoke();
     }
+
+    private BaseNode? FirstSelectable()
+        => FlatItems.FirstOrDefault(x => !x.IsGroup)
+           ?? FlatItems.FirstOrDefault(x => !x.IsRootHeader);
 
     /// <summary>
     /// Flat list mode: all IBs across folders, then one global sort
@@ -1177,9 +1308,56 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
             return false;
         if (ShowFavoritesOnly && !node.IsFavorite)
             return false;
+        if (ShowRecentOnly && !IsRecentId(node.Id))
+            return false;
         if (IsSearchFiltering && !MatchesSearchText(node))
             return false;
         return true;
+    }
+
+    /// <summary>Recent-only: flat MRU, last launch first. Tree/sort settings ignored.</summary>
+    private void AppendRecentList()
+    {
+        if (_prefs.RecentIds is not { Count: > 0 })
+            return;
+
+        foreach (var id in _prefs.RecentIds)
+        {
+            if (!TryFindNode(Roots, id, out var node) || node is null)
+                continue;
+            if (node.IsGroup || node.IsRootHeader)
+                continue;
+            if (IsSearchFiltering && !MatchesSearchText(node))
+                continue;
+
+            node.Depth = 0;
+            FlatItems.Add(node);
+        }
+    }
+
+    private bool IsRecentId(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || _prefs.RecentIds is null)
+            return false;
+        return _prefs.RecentIds.Exists(x => x.Equals(id, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool TryFindNode(IEnumerable<BaseNode> nodes, string id, out BaseNode? found)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
+            {
+                found = node;
+                return true;
+            }
+
+            if (TryFindNode(node.Children, id, out found))
+                return true;
+        }
+
+        found = null;
+        return false;
     }
 
     private bool MatchesSearchText(BaseNode node)
