@@ -30,6 +30,15 @@ public sealed class UiPrefs
     /// <summary>ID of the last successfully launched info base.</summary>
     public string? LastLaunchedId { get; set; }
 
+    /// <summary>
+    /// How many last launched info bases to remember (stock default 4).
+    /// 0 = off. Clamped to 0…<see cref="RecentBases.MaxCount"/>.
+    /// </summary>
+    public int RememberRecentCount { get; set; } = RecentBases.DefaultCount;
+
+    /// <summary>MRU info-base IDs, most recent first. UI-prefs only, not ibases.v8i.</summary>
+    public List<string>? RecentIds { get; set; }
+
     /// <summary>iBases-only comments keyed by v8i section ID (bases and groups).</summary>
     public Dictionary<string, string>? Comments { get; set; }
 

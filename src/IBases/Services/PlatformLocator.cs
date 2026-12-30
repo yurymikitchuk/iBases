@@ -18,13 +18,42 @@ public static class PlatformLocator
         @"^\d+\.\d+(\.\d+)?(\.\d+)?$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    public static IReadOnlyList<string> DefaultRoots { get; } =
-    [
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "1cv8"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "1cv8"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "1cv82"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "1cv82")
-    ];
+    /// <summary>
+    /// Stock-ish install roots plus real 64-bit Program Files for WoW64 (x86 process).
+    /// <c>SpecialFolder.ProgramFiles</c> redirects to Program Files (x86) under WoW64;
+    /// <c>ProgramW6432</c> is the native 64-bit Program Files path.
+    /// </summary>
+    public static IReadOnlyList<string> DefaultRoots { get; } = CreateDefaultRoots();
+
+    /// <summary>
+    /// Builds default scan roots. Optional args override env folders (tests).
+    /// </summary>
+    public static IReadOnlyList<string> CreateDefaultRoots(
+        string? programFiles = null,
+        string? programFilesX86 = null,
+        string? programW6432 = null)
+    {
+        programFiles ??= Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        programFilesX86 ??= Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        programW6432 ??= Environment.GetEnvironmentVariable("ProgramW6432");
+
+        var roots = new List<string>();
+        void Add(string? baseDir, string leaf)
+        {
+            if (string.IsNullOrWhiteSpace(baseDir)) return;
+            roots.Add(Path.Combine(baseDir, leaf));
+        }
+
+        Add(programFilesX86, "1cv8");
+        Add(programFiles, "1cv8");
+        Add(programFilesX86, "1cv82");
+        Add(programFiles, "1cv82");
+        // WoW64: x86 process must also scan native Program Files (copied/installed x64).
+        Add(programW6432, "1cv8");
+        Add(programW6432, "1cv82");
+
+        return roots.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
 
     public static PlatformBin? FindBest(
         string? versionFromIb,
@@ -205,7 +234,7 @@ public static class PlatformLocator
     {
         if (prefs.ClientBinCache == null) return null;
 
-        PlatformBin? bestPrefix = null;
+        var matches = new List<PlatformBin>();
         foreach (var (key, path) in prefs.ClientBinCache)
         {
             var parts = key.Split('|');
@@ -222,26 +251,42 @@ public static class PlatformLocator
             if (bin == null || !ArchAllows(bin, arch))
                 continue;
 
-            // Exact version folder wins immediately.
-            if (!string.IsNullOrEmpty(target)
-                && version.Equals(target, StringComparison.OrdinalIgnoreCase))
-                return bin;
-
-            if (bestPrefix == null)
-            {
-                bestPrefix = bin;
-                continue;
-            }
-
-            var binVer = ParseVersion(bin.VersionFolder);
-            var bestVer = ParseVersion(bestPrefix.VersionFolder);
-            if (binVer > bestVer
-                || (binVer == bestVer && ArchScore(bin, arch) > ArchScore(bestPrefix, arch)))
-                bestPrefix = bin;
+            if (matches.All(m => !m.ThickExePath.Equals(bin.ThickExePath, StringComparison.OrdinalIgnoreCase)))
+                matches.Add(bin);
         }
 
-        return bestPrefix;
+        if (matches.Count == 0)
+            return null;
+
+        // Exact version → highest ArchScore; else highest version, then ArchScore.
+        // Do not early-return the first dictionary hit (x86 vs x64 order is unstable).
+        var best = matches
+            .OrderByDescending(b => !string.IsNullOrEmpty(target)
+                                    && b.VersionFolder.Equals(target, StringComparison.OrdinalIgnoreCase)
+                ? 1
+                : 0)
+            .ThenByDescending(b => ParseVersion(b.VersionFolder))
+            .ThenByDescending(b => ArchScore(b, arch))
+            .First();
+
+        // Preferred: cache is a full answer only when preferred bitness is present.
+        // Otherwise fall through to disk scan (stale x86-only cache must not hide x64).
+        if (IsPreferredArch(arch) && !HasPreferredBitness(best, arch))
+            return null;
+
+        return best;
     }
+
+    private static bool IsPreferredArch(AppArch arch) =>
+        arch is AppArch.X86Preferred or AppArch.X86_64Preferred or AppArch.Unspecified;
+
+    /// <summary>Whether <paramref name="bin"/> is the bitness preferred by prt/Auto.</summary>
+    private static bool HasPreferredBitness(PlatformBin bin, AppArch arch) => arch switch
+    {
+        AppArch.X86_64Preferred => bin.Is64Bit,
+        AppArch.X86Preferred or AppArch.Unspecified => !bin.Is64Bit,
+        _ => true
+    };
 
     private static bool ArchAllows(PlatformBin bin, AppArch arch) => arch switch
     {

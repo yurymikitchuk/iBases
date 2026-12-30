@@ -4,7 +4,10 @@ using System.Text.RegularExpressions;
 
 namespace IBases.Services;
 
-/// <summary>Last username from %APPDATA%\1C\1cv8\&lt;ID&gt;\ (lognhist.reg / def.usr).</summary>
+/// <summary>
+/// Last username from %APPDATA%\1C\1cv8\&lt;ID&gt;\ (lognhist.reg / def.usr).
+/// Launch does not pass this name as /N — stock 1cestart leaves login to the client.
+/// </summary>
 public static class SavedUserStore
 {
     private static readonly Regex DefUsrRx = new(

@@ -165,6 +165,8 @@ public static class LaunchBuilder
 
         // Speed comes only from the IB's ClientConnectionSpeed= (no window-level override).
         var effectiveLow = ResolveLowSpeed(node.ConnectionSpeed) && useThin;
+        // Stock 1cestart does not pass /N from def.usr / lognhist.
+        // Explicit /N still comes from AdditionalParameters or «Запуск с параметрами».
         var args = BuildArgs(
             "ENTERPRISE",
             connect,
@@ -172,7 +174,6 @@ public static class LaunchBuilder
             additional,
             node.UseWindowsAuth,
             node.UseWebServerOsAuth,
-            SavedUserStore.TryGetLastUser(node.Id),
             node.ListName);
         // Stock: App=Auto → start DefaultApp (or thin) and let the client pick/restart via /AppAutoCheckMode.
         if (autoCheckMode && !ContainsSwitch(args, "/AppAutoCheckMode"))
@@ -222,7 +223,6 @@ public static class LaunchBuilder
             additional,
             node.UseWindowsAuth,
             node.UseWebServerOsAuth,
-            SavedUserStore.TryGetLastUser(node.Id),
             node.ListName);
         args = AppendCommonClientSwitches(args, additional, node.Version, cfg);
         return new LaunchPlan
@@ -363,7 +363,6 @@ public static class LaunchBuilder
         string? additionalParameters,
         bool? useWindowsAuth = null,
         bool? useWebServerOsAuth = null,
-        string? userName = null,
         string? listName = null)
     {
         var sb = new StringBuilder();
@@ -390,12 +389,8 @@ public static class LaunchBuilder
         }
 
         var additional = additionalParameters?.Trim() ?? "";
-        var additionalHasN = ContainsSwitch(additional, "/N");
         var additionalHasWa = ContainsSwitch(additional, "/WA");
         var additionalHasWsa = ContainsSwitch(additional, "/WSA");
-
-        if (!additionalHasN && !string.IsNullOrWhiteSpace(userName))
-            sb.Append(" /N").Append(Quote(userName));
 
         if (!additionalHasWa && useWindowsAuth == false)
             sb.Append(" /WA-");
