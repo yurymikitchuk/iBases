@@ -1,18 +1,21 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Stages github-repo-<version>/ (source for GitHub) and github-releases-<version>/ (ZIP + notes + checksums).
+  Stages under v<version>/:
+    github-repo-<version>/      — source tree for GitHub
+    github-releases-<version>/  — ZIP + notes + checksums
   Upload to GitHub is manual.
 #>
 param(
-    [string]$Version = "0.2.0",
+    [string]$Version = "0.3.0",
     [switch]$SkipBuild
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$repoOut = Join-Path $root "github-repo-$Version"
-$relOut = Join-Path $root "github-releases-$Version"
+$verDir = Join-Path $root "v$Version"
+$repoOut = Join-Path $verDir "github-repo-$Version"
+$relOut = Join-Path $verDir "github-releases-$Version"
 $fddDir = Join-Path $PSScriptRoot "framework-dependent"
 $scDir = Join-Path $PSScriptRoot "self-contained"
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
@@ -51,8 +54,11 @@ function Write-Utf8File([string]$Path, [string]$Text) {
     [System.IO.File]::WriteAllText($Path, $Text, $utf8NoBom)
 }
 
+# --- version folder ---
+New-Item -ItemType Directory -Path $verDir -Force | Out-Null
+
 # --- github-repo ---
-Write-Host "==> github-repo-$Version -> $repoOut" -ForegroundColor Cyan
+Write-Host "==> v$Version/github-repo-$Version -> $repoOut" -ForegroundColor Cyan
 if (Test-Path -LiteralPath $repoOut) {
     Remove-Item -LiteralPath $repoOut -Recurse -Force
 }
@@ -75,6 +81,7 @@ artifacts/
 *.userosscache
 *.binlog
 *.pdb
+v*/
 github-repo-*/
 github-releases-*/
 Backups/
@@ -121,7 +128,7 @@ $repoFiles = @(Get-ChildItem -LiteralPath $repoOut -Recurse -File).Count
 Write-Host "    github-repo-$Version files: $repoFiles"
 
 # --- github-releases ---
-Write-Host "==> github-releases-$Version -> $relOut" -ForegroundColor Cyan
+Write-Host "==> v$Version/github-releases-$Version -> $relOut" -ForegroundColor Cyan
 if (Test-Path -LiteralPath $relOut) {
     Remove-Item -LiteralPath $relOut -Recurse -Force
 }
@@ -151,4 +158,4 @@ Get-ChildItem -LiteralPath $relOut -File | ForEach-Object {
     Write-Host ("    {0}  ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB))
 }
 
-Write-Host "Done. Upload github-repo-$Version/ to the Git repository; attach github-releases-$Version/* to the GitHub Release." -ForegroundColor Green
+Write-Host "Done. Upload v$Version/github-repo-$Version/ to the Git repository; attach v$Version/github-releases-$Version/* to the GitHub Release." -ForegroundColor Green
